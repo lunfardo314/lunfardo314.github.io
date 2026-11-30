@@ -244,6 +244,8 @@ which a sequencer does automatically. After the window your wallet can reclaim i
   the sum of tokens in ordinary outputs plus the balances held in chains. The command
   also lists any *delegations* to sequencers.
 
+* `proxi node summary` shows several accounts side by side, with a total: for each, the number and total of its plain outputs, and the number and total of the delegations it is master of. The accounts are the wallet, the cold wallet of the consolidator when one is configured, and those listed under `watch` in the wallet profile (see [`watch`](participate/wallet_config.md?id=watch)), each under the name given there. With `-t <holder ID>` it shows that one account instead. With `-v` it also lists every delegation: its chain ID, balance, target sequencer and whether it is frozen; `-w` sorts that list by the end of each delegation's [safe revocation window](participate/delegate.md?id=taking-your-tokens-back) instead of by balance. `--lrb-depth N` reads the ledger state N branches before the LRB. It needs no private key. A sequencer's chain counts among the plain outputs of the account that controls it; outputs of any other kind, such as tag-alongs, are left out, and `proxi node balance -t <holder ID>` shows them.
+
 * `proxi node holders` lists, per holder ID, the total capital in the LRB and the
   *idle* part of it, which is neither in a sequencer chain nor frozen in a delegation:
   a delegation that is not frozen earns nothing, so it counts as idle. A plain

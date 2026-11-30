@@ -52,6 +52,10 @@ profile's API settings. The node itself is configured separately — see
 | `mine.seeker.spawn` | bool | `true` makes the miner start the reference seeker itself, wired up automatically. Default `false` |
 | `mine.seeker.binary` | path | The seeker binary to spawn. Empty means `nonce_seeker` on the PATH or beside `proxi` |
 | `mine.seeker.threads` | int | Search threads of the spawned seeker. `0` means every core |
+| `cold_wallet.holder_id` | holder ID | The cold account of `proxi node consolidate --target-cold`. Default empty, no cold wallet |
+| `cold_wallet.key_file` | path | Keystore file of the cold key. Required in key mode, optional in address mode |
+| `cold_wallet.address_mode` | bool | `true` moves by the cold account's holder ID alone, the cold key off the machine. Default `false` |
+| `watch` | mapping of names to holder IDs | Accounts `proxi node summary` shows beside `wallet` and `cold`. Default empty |
 
 ---
 
@@ -329,6 +333,43 @@ mine:
 Starting the miner with `--workers 0` and no seeker configured at all is refused with a
 message, so a miner that was meant to hand the search away never quietly mines on one
 core.
+
+---
+
+## `cold_wallet`
+
+A second account for the wallet consolidator: with `proxi node consolidate --target-cold`, what the consolidator moves out of the wallet ends up controlled by this account instead of the wallet's own key, as its plain outputs or as delegations it is master of. No other command uses it to sign; `proxi node summary` shows it as `cold`. How the two modes work, and what each protects against, is in [A cold wallet](participate/consolidate.md?id=a-cold-wallet).
+
+| Tag | Type | Default | Description |
+|-----|------|---------|-------------|
+| `cold_wallet.holder_id` | holder ID | empty | The cold account, 64 hex characters. Required when the section is present, and must differ from the wallet's own holder ID. |
+| `cold_wallet.key_file` | path | empty | Keystore file of the cold key. Required in key mode, optional in address mode. When set, the key must belong to `holder_id`. Its passphrase is read from a passphrase file named after the cold holder ID or asked for on the terminal, never from `PROXIMA_KEY_PASSPHRASE`. |
+| `cold_wallet.address_mode` | bool | `false` | `false`: key mode, the consolidator holds the cold key while it runs. `true`: address mode, only the holder ID is needed and the cold key can stay off the machine; `proxi` cannot then check that the key exists. |
+
+```yaml
+cold_wallet:
+    holder_id: <cold holder ID>
+    key_file: cold.key
+    address_mode: false
+```
+
+Without the section `proxi` behaves as if there were no cold wallet, and `--target-cold` refuses to start.
+
+---
+
+## `watch`
+
+The accounts `proxi node summary` shows side by side, each under a name of your choice. A mapping of names to holder IDs, 64 hex characters, with or without the `a/` prefix:
+
+```yaml
+watch:
+    savings: <holder ID>
+    my_sequencer: <holder ID>
+```
+
+Two entries are included without being listed, and come first: `wallet`, the account of `wallet.key_file` (read from the key file's public key, so no passphrase is asked), and `cold`, the `cold_wallet.holder_id` when configured. The others follow in the order of the file. The section only reads the ledger, so it needs no keys.
+
+`proxi node summary` refuses to start, before asking the node anything, when a name appears twice, when `wallet` or `cold` is used as a name, when one holder ID is listed under two names (the two included entries count), or when a value is not a holder ID. A missing or empty section is not an error: the summary then shows `wallet` and `cold` alone. `proxi node summary -t <holder ID>` does not read the section.
 
 ---
 
