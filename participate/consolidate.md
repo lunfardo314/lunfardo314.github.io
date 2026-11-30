@@ -50,7 +50,8 @@ from another wallet, or let one reward go to the wallet itself with `mine.payout
 Run it on the wallet profile to keep tidy, and leave it running. Every 10 seconds it
 reads the wallet account and, when there is enough to act on, builds one transaction and
 submits it. It does not wait for the transaction to settle; the next check sees the
-result. A quiet check prints nothing, so a wallet that is already tidy costs nothing.
+result. A check that finds nothing to do costs nothing; every 5 minutes one of them
+prints a status line: what the wallet holds, and why nothing was done.
 
 **What it consumes.** Plain outputs of the wallet, which is what a mine reward or an
 incoming payment is, and tag-along fee outputs the wallet once sent to a sequencer that
@@ -129,6 +130,10 @@ minimum, or the target now keeps more than the delegation leaves it, the consoli
 falls through to the next delegation in the order, then to a new one, so the payouts
 never wait on one delegation.
 
+A new delegation must hold at least the storage deposit of a delegation output, about
+41.75 PROX today. The consolidator does not submit a smaller one; it waits until there
+is more to move.
+
 **It tidies what is already there.** Before sweeping anything, every pass looks at the
 delegations the wallet can spend right now and does one of two things, paying the fee
 out of the delegation itself:
@@ -143,7 +148,8 @@ out of the delegation itself:
   not frozen within 60 slots (about 10 minutes) of when it could have. When a freeze
   ends, the target cannot freeze the delegation again during the first 60 slots, which
   are reserved for you; the 10 minutes count from the end of that time;
-  one too small to be delegated again on its own is folded into the largest delegation
+  one too small to be delegated again on its own, because after the fee it would no
+  longer cover the storage deposit of a delegation, is folded into the largest delegation
   the wallet can spend, or, when there is none, ended and its balance returned to the
   wallet, where the next sweep picks it up.
 
@@ -180,8 +186,8 @@ while those sequencers still are.
 `proxi node delegate askstop` sends the same kind of request by hand.
 
 **Configuration.** A section of the wallet profile, created by `proxi config wallet` with
-all keys commented and both destinations empty. Every key has a command-line flag of the
-same name that overrides it:
+every key at its default. Every key has a command-line flag of the same name that
+overrides it:
 
 ```yaml
 consolidate:
@@ -215,6 +221,7 @@ consolidate:
 | `autodelegate` | `--autodelegate` | `random` | `random`, a sequencer ID, or `none`. Empty reads as `random`. Ignored while `send_to_sequencer` is set. |
 | `target_delegations` | `--target-delegations` | 5 | Number of delegations to build up to; beyond it existing ones are topped up, extra ones are folded together. The older name `max_delegations` is still read when this key is absent. |
 | `target_delegation_prox` | `--target-delegation-prox` | 10000 | Size a delegation is grown to before the next one is started, in PROX. |
+| `status_period` | `--status-period` | `5m` | How often a status line is printed while nothing is done; `0` turns it off. Not in the generated profile. |
 
 The tag-along fee and its target come from the `tag_along` section of the profile, as for
 every other wallet command, and are read again before every transaction, so a sequencer
@@ -232,3 +239,38 @@ to see every output classified and the retries.
 stands still while any of them is still reported in the account. If they are still there
 after 3 minutes the transaction is presumed lost and the next pass starts from a fresh
 snapshot. This is what keeps it from spending the same outputs twice.
+
+## A cold wallet
+
+The wallet that receives the payouts, a miner's or the controller of a sequencer, needs its key on a machine that is always online: it is a hot key. Normally everything the consolidator creates is controlled by that same key. With a cold wallet, what the consolidator moves out ends up controlled by a second key instead: as plain outputs of the cold account, or as delegations whose master is the cold account. The hot wallet keeps receiving and keeps its minimum balance, so losing the hot key loses at most that minimum and what has arrived since the last pass.
+
+Describe the cold wallet in a section of the wallet profile, next to `wallet`, and start the consolidator with `--target-cold`:
+
+```yaml
+cold_wallet:
+    # the cold account; must differ from wallet.holder_id
+    holder_id: <cold holder ID>
+    # the cold key's file: required in key mode, optional in address mode
+    key_file: cold.key
+    # false (the default) for key mode, true for address mode
+    address_mode: false
+```
+
+```
+proxi node consolidate --target-cold
+```
+
+The section is read only with `--target-cold`, and the flag refuses to start without it. All other settings keep their meaning; only where the moved tokens land changes. With `autodelegate: none` they go to a plain output of the cold account; otherwise into delegations mastered by the cold account, or to the sequencer named by `send_to_sequencer`. There are two ways to run it.
+
+**Key mode**, the default. The consolidator unlocks the cold key at startup and holds it for as long as it runs. A move to the cold account's plain outputs is one transaction, signed by the hot key. A move into a delegation or to a sequencer is two transactions: the hot key moves the tokens to the cold account, and the cold key moves them on. The two are built and sent together, and the first settles only with the second, since it pays no fee and no sequencer takes it alone. Key mode has two conditions:
+
+* the cold account must already own an output, because nodes ignore a transaction from an account the ledger does not know. Send it any amount with `proxi node send` and start the consolidator once that has settled; until then it refuses to start and says so;
+* the key file must belong to `holder_id`. Its passphrase is read from a passphrase file named after the cold holder ID, or asked for on the terminal. `PROXIMA_KEY_PASSPHRASE` is never used for the cold key: it is the hot key's.
+
+**Address mode**, `address_mode: true`. Only the cold account's holder ID is needed, and the cold key can stay off the machine. Every move is one transaction signed by the hot key: a delegation with the cold account as its master, a top-up request, or a transfer to the sequencer. The ledger allows each of these without the cold key. A top-up request or a transfer to a sequencer is sent from the hot wallet, so one the sequencer never takes comes back to the hot wallet. The price is that `proxi` cannot check that the cold key exists or matches the holder ID: **a mistyped `holder_id`, or a key that was lost or never made, sends everything the consolidator moves to an account nobody can spend from.** The consolidator warns about this at startup.
+
+**The delegations.** With `--target-cold`, the delegations the consolidator counts, grows and tops up are the ones mastered by the cold account. Tidying them as described above (folding, re-delegating, stop requests) spends them as their master, so it needs the cold key: in address mode without `key_file`, a cold delegation whose sequencer stops or no longer freezes it stays where it is until the consolidator runs with the key. Delegations still mastered by the hot key are moved to the cold master, one per pass, in both modes: each is re-delegated with the cold account as its new master, for the tag-along fee. A frozen one waits until its freeze lets the master spend it; one too small to stand alone is folded into another, or returned to the hot wallet and swept with the rest.
+
+**The cold account's outputs.** Each move to the cold account's plain outputs leaves one more, and so do payments from elsewhere. When the cold key is present, in either mode, the consolidator also folds them into one once `compact_at` of them have piled up.
+
+**What it protects against.** In key mode the cold key sits in the consolidator's memory. That protects against losing the hot key, which usually sits in more places: the miner, scripts, other `proxi` commands. It does not protect against someone taking over the machine that runs the consolidator. In address mode the cold key need not be on the machine at all, so a stolen hot key or machine loses only the hot wallet's minimum, what arrived since the last pass, and top-up requests not yet taken.
