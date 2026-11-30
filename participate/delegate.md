@@ -212,11 +212,12 @@ proxi node delegate amount <amount>
 ```
 
 This draws a sequencer at random among the active ones that leave at least your cut,
-biased by a rating on several criteria: the share of the inflation it leaves delegators
-(more is better, counted twice), its own balance (more is better) and the ratio of what
-is delegated to it over its own balance (less is better). Better rated sequencers are
-drawn more often, but every eligible one keeps a chance, which spreads delegations
-across the network. `proxi node seq_rating` prints the current rating.
+biased by a rating on several criteria. The share of the inflation it leaves delegators
+weighs as much as all the others together; the others are its own balance, how much is
+already delegated to it, and how steadily its chain has been working (the criteria are
+listed in [How it delegates](participate/consolidate.md?id=how-it-delegates)). Better
+rated sequencers are drawn more often, but every eligible one keeps a chance, which
+spreads delegations across the network. `proxi node seq_rating` prints the current rating.
 
 To choose the target and terms yourself:
 
@@ -226,6 +227,8 @@ proxi node delegate amount <amount> [-q <target sequencer ID>] [--cut <promille>
 
 * `-q` / `--delegation_target` — the sequencer to delegate to.
 * `--cut` — your inflation cut in promille (default `900`).
+
+A new delegation must hold at least the storage deposit of the delegation output, about 41.75 PROX today, and never less than the smallest amount that earns inflation, about 30.67 PROX. `proxi node delegate amount` refuses a smaller amount before asking you to confirm.
 
 The freeze length is not yours to choose. The sequencer decides how long to freeze each
 delegation, within a ceiling fixed by the ledger (see below).
@@ -349,7 +352,11 @@ Whenever the delegation is not frozen (`unlockable by the owner` or `on hold`) y
   `-t a/<holder ID>`. Give several IDs to end several delegations in one transaction.
 * **Continue it** — `proxi node delegate chain <delegation ID> [--cut <promille>]
   [-q <sequencer ID>] [--add <amount>]` re-delegates the same chain to the same or a
-  different sequencer, optionally moving more tokens in at the same time.
+  different sequencer, optionally moving more tokens in at the same time. The tag-along
+  fee comes out of the delegation, so the command refuses, before sending anything, a
+  delegation that cannot pay the fee or that the fee would bring under the minimum of a
+  delegation (see [Delegating](participate/delegate.md?id=delegating)); add tokens with
+  `--add`.
 
 ## Adding to a delegation you already have
 
