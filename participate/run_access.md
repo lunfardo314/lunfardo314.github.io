@@ -145,11 +145,11 @@ What that costs depends on what the node does:
   later, and under load it competes with fresher ones. The wallet sees slower
   confirmation, nothing worse.
 * **A sequencer** is where distance really costs. Its transactions must reach the
-  other sequencers in time to be endorsed in the same slot, and its branches must
-  arrive before the others have committed to a competitor. A sequencer that is far
-  from the centre of mass is endorsed less, loses most of the branches it
-  proposes, and therefore earns less: fewer endorsements, less coverage, fewer
-  branch bonuses. Being big does not help if you are far away.
+  other sequencers in time to be endorsed in the same slot, and what the others
+  share must reach it in time to be taken into its own branch. A sequencer that is
+  far from the others is endorsed less, and its branches miss part of what the
+  network shared, so they lose to the branches that took it all in, whatever its
+  draw in the branch lottery. Being big does not help if you are far away.
 
 So, in practical terms:
 

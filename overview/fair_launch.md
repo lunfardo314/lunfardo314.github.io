@@ -470,8 +470,9 @@ other token.
 
 Proxima's supply is not a deterministic curve of the Bitcoin kind. Inflation accrues only to
 capital that participates in the consensus, from two sources: a chain inflation whose rate is a
-decaying fraction of the participating amount, and a pseudo-random yet flatly capped per-slot
-bonus to whoever produces the committed ledger state. The flat part is large relative to a small
+decaying fraction of the participating amount, and a flat per-slot bonus of 1 PROX to the
+sequencer whose branch becomes the committed ledger state, drawn by a lottery weighted by
+capital. The flat part is large relative to a small
 supply and negligible relative to a large one, so observed supply growth is high at the beginning
 and falls quickly. How much is realized depends on how much capital participates and on how mining goes. Every
 supply figure in this document is an approximation; total supply will pass 1 billion PROX and

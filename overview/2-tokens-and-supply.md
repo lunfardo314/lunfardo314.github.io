@@ -127,31 +127,26 @@ of the ledger stops being a candidate among many and becomes settled and durable
 thing later transactions are built on and the thing a node restarts from. Everything else
 in the tangle is provisional until a branch commits it.
 
-Producing one is real work, so the ledger pays for it: a sequencer that issues a branch
-mints a **branch bonus** of at most **5 PROX**. From library upgrade 7 (slot 283000,
-20 November 2026) **the sequencer chooses the amount itself**, anywhere from one mote to
-5 PROX. Before that, the bonus was a random draw of up to 5 PROX.
+Producing one is real work, so the ledger pays for it: the branch that becomes part of
+the agreed history earns its sequencer a **branch bonus** of exactly **1 PROX**, added on
+top of the chain inflation that sequencer earns anyway. This applies from library upgrade
+9 (slot 448020, 10 December 2026); before it, sequencers chose their own bonus, up to
+5 PROX.
 
-The bonus also decides between competing commits. Several sequencers may commit versions
-of the state with the same coverage at the same moment, and the consensus needs a decisive
-way to prefer one of them that nobody can game, otherwise the network splits over which
-commit to build on. Each branch carries a **lottery number** between 0 and 10 PROX,
-produced by a verifiable random function: nobody can predict it, nobody can grind for a
-better one, and everybody can check it afterwards. The bonus a branch asks for is
-subtracted from its lottery number, and the highest result wins. Asking for more means a
-bigger prize but a smaller chance; asking for less, a better chance but a smaller prize.
-Bids are sealed: each sequencer commits to its bonus before the slot ends and reveals it
-only in its branch.
+Several sequencers may commit competing versions of the state for the same slot, and only
+one of them stays. Which one is decided by a **lottery weighted by capital**: each
+sequencer has one random draw per slot, produced by a verifiable random function, so
+nobody can predict it, nobody can grind for a better one, and everybody can check it
+afterwards. A sequencer may make a branch only in the slots its draw allows, more often the
+more capital it has, and among the branches that took in what the network shared the best
+draw relative to capital is preferred. Over time each sequencer wins about its share of
+the capital taking part. Nobody bids, and winning or losing changes nothing else a
+sequencer earns. The details are in [How a branch is chosen](overview/branch_lottery.md).
 
-So the bonus is set by a **market**. With N sequencers competing it settles near
-10 / N PROX: about a third of a PROX with 28 sequencers. The more sequencers compete, the
-less each one asks, and sequencers start or stop until the bonus pays for running the
-machine. The bonus thus follows the real cost of running a sequencer and the price of the
-token, instead of a schedule, and it is far below the 5 PROX ceiling.
-
-The ceiling is flat from genesis onward and does not decay on a schedule. What falls over
-time is its significance: five PROX a slot is a meaningful addition when the supply is
-sixty million, and a rounding error once the supply is in the billions.
+One PROX a slot is about 3.08 million PROX a year, shared among the sequencers. The amount
+is flat and does not decay on a schedule. What falls over time is its significance: it is
+about 3% a year of a supply of a hundred million, and a rounding error once the supply is
+in the billions.
 
 ## How the supply behaves in the long run
 
@@ -165,7 +160,7 @@ inflation is the permanent one. Nothing switches it on or off, and there is no s
 to run out.
 
 It rises ever more slowly, though. Chain inflation is a proportional rate that declines
-as supply grows, and the branch bonus is capped at a fixed amount whose share of a growing
+as supply grows, and the branch bonus is a fixed amount whose share of a growing
 supply shrinks. The result is a steep launch flattening into a long, slow climb.
 
 <p style="text-align:center;"><img src="../static/img/supply-30y.png">
