@@ -37,7 +37,8 @@ sequencer per node**.
 >
 > How often a sequencer wins a branch, and with it the branch bonus, follows its
 > capital: its own balance plus the delegations frozen with it, both counting the
-> same. Speed no longer decides: the winner is drawn by a lottery weighted by
+> same. Speed no longer decides: the reference sequencer prefers, among the branches
+> that took in what the network shared, the winner of a lottery weighted by
 > capital, most efficient for a sequencer holding between about 1% and 2% of the
 > supply. See [How a branch is chosen](overview/branch_lottery.md), which also
 > gives practical advice on size, delegations and the cut. Winning a branch earns

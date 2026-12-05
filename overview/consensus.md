@@ -113,7 +113,7 @@ The ledger coverage of any chain cannot expand indefinitely; it stops growing wh
 
 To address this issue, we introduce **branch transactions**, also known as **branches**, which periodically "reset" ledger coverage at each slot boundary.
 
-A *branch* is simply a sequencer transaction occurring at a slot boundary. We divide the ledger's timeline into slots and impose specific constraints when a sequencer chain transitions from one slot to the next with a branch transaction. While not mandatory, sequencer chains are incentivized to include a branch transaction at each slot boundary.
+A *branch* is simply a sequencer transaction occurring at a slot boundary. We divide the ledger's timeline into slots and impose specific constraints when a sequencer chain transitions from one slot to the next with a branch transaction. While not mandatory, sequencer chains are incentivized to include a branch transaction at each slot boundary. Since library upgrade 9 a sequencer may do so only in the slots where its random draw allows it, more often the more capital it has; this is a validity rule of the ledger (see [How a branch is chosen](overview/branch_lottery.md)).
 
 Slot boundaries and branches serve several crucial functions:
 
@@ -164,11 +164,25 @@ All branches on the same slot boundary are intentionally conflicting. Let's expl
 
 It's important to note that we adhere strictly to the same ledger coverage rule, keeping it as straightforward as possible: each sequencer aims to produce a valid next transaction in the chain with the maximum ledger coverage achievable within a given time period. We do not introduce any special transaction types or outputs beyond the requirement that transactions must satisfy immutable global ledger constraints.
 
-Sequencers are incentivized to include branch transactions in their chains because only branch transactions can earn the **branch inflation bonus**.
+Sequencers are incentivized to include branch transactions in their chains because only branch transactions can earn the **branch inflation bonus**, a fixed 1 PROX on top of the branch's chain inflation. Nothing else a sequencer earns depends on whether its branch survives.
 
-However, only one of several conflicting branch transactions will be incorporated into the future consensus ledger state. The determination of which branch survives is left to the biggest ledger coverage rule. This process resembles a kind of lottery among branches, with the outcome dictated by the rule favoring the transaction with the highest ledger coverage. Our goal is to ensure this lottery remains unbiased and fair.
+However, only one of several conflicting branch transactions will be incorporated into the future consensus ledger state. The determination of which branch survives is left to the biggest ledger coverage rule. Here it is important to separate two things: what every node agrees on, and what each sequencer chooses.
 
-Sequencer chains whose branches do not achieve the highest coverage (or lose the tie-break between branches of equal coverage) must revert back to the chain transaction from the previous slot and resume their chain from there. While they lose out on the branch inflation bonus lottery, they retain the ability to continue their chains uninterrupted.
+**What every node agrees on.** Consensus is two things, and every node computes both identically:
+
+* **validity**: the ledger's rules, including the rule that a branch is valid only if its sequencer's random draw for the slot allows it, and the nodes' checks of the values a transaction declares, such as its coverage;
+* **the biggest ledger coverage**: whether a branch is healthy, and which branch is the latest reliable branch, from the ledger coverage of the branches.
+
+**What each sequencer chooses.** No protocol rule says which branch a sequencer must build on. There is no fork choice rule: as a proof-of-work miner is free to choose what to mine on, a sequencer is free to choose what to extend and endorse. That choice is its **strategy**. The branch that most sequencers build on is the one that ends up with the biggest coverage and survives; the others are orphaned. A sequencer with a poor strategy can lose its own branches and bonuses, but it can never make the nodes disagree, because validity, health and the latest reliable branch do not depend on any strategy.
+
+The **reference sequencer**, the one shipped with the node, uses a strategy built so that seeking the biggest coverage is what pays:
+
+* it builds on the branch that gives its next transaction the biggest coverage, counting a branch's own contribution only over what the other sequencers could see and take in during the slot, so that holding transactions back brings nothing;
+* among branches equal on that count, it prefers the one with the best random draw relative to its sequencer's capital: a lottery weighted by capital.
+
+Any sequencer may use another strategy. The fairness of the lottery rests on this incentive, not on a rule: a sequencer that follows the biggest coverage builds on the branch the others build on, and that is the one that survives.
+
+Sequencer chains whose branches do not survive must revert back to the chain transaction from the previous slot and resume their chain from there. While they lose out on the branch inflation bonus, they retain the ability to continue their chains uninterrupted.
 
 <p style="text-align:center;"><img src="../static/img/branch_cooperation.png">
 </p>
@@ -179,11 +193,9 @@ Several questions still remain unanswered. Here are concise answers based on the
 
 The solution involves adjusting the calculation of ledger coverage by considering individual baseline states for each slot along the winning chain of branches. This is achieved by taking a weighted sum of ledger coverages for each baseline state, with weights exponentially decreasing as slots move further into the past.
 
-*How to avoid bias of the *branch inflation bonus* lottery in favour of "richer" sequencers, i.e., those with more tokens?*
+*Does the lottery favour "richer" sequencers?*
 
-This kind of bias would be highly undesirable because it would mean the network will quickly centralize around the richest sequencers.
-
-Proxima addresses this issue with a provably random tie-break. Using a verifiable random function (VRF), similar to Algorand's approach, each branch carries a pseudo-random yet deterministic (non-manipulable) lottery number, irrespective of the token amount on the chain output. Among branches of equal coverage, the one whose lottery number minus the branch inflation bonus it asked for is the highest is favored for endorsement by other sequencers. Since library upgrade 7 each sequencer chooses its own bonus, up to 5 PROX, and commits to it before the branches are made: asking less raises the chance to win, so the bonus is set by competition between sequencers, while the draw itself stays random. This promotes fairness and equal opportunity among sequencers.
+It favours capital in proportion, and that is deliberate: a sequencer's capital, its own tokens plus the delegations frozen with it, is what it puts at work for the network, and own and delegated tokens count the same. What the design avoids is any advantage beyond proportion. The random draw is computed with a verifiable random function (VRF), similar to Algorand's approach: pseudo-random, deterministic and impossible to manipulate. Capital counts in the lottery only once it has been held for a full period, so it cannot be moved in to target a known draw. And the weight of each PROX is highest for a sequencer holding between about 1% and 2% of the supply and lower above that, so concentrating capital in one large sequencer does not pay. Speed, which used to decide most slots, no longer does. The details, with practical advice for sequencer operators, are in [How a branch is chosen](overview/branch_lottery.md).
 
 For more detailed analysis, please refer to the Proxima whitepaper.
 

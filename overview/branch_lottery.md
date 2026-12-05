@@ -19,9 +19,11 @@ As a result far fewer branches are made per slot than before, about a dozen when
 
 ## Which branch wins
 
-Sequencers build on the branch that gives their next transaction the most coverage. A branch's own contribution is counted only over what the other sequencers could see and take in during the slot, so holding transactions back until the end of the slot and publishing them only in one's own branch brings nothing.
+No ledger rule picks the winner. The ledger decides which branches are valid, and every node agrees on that; which valid branch to build on is each sequencer's own choice, its strategy, and the branch most of the capital builds on is the one that survives (see [Cooperative consensus](overview/consensus.md)). What follows is the strategy of the reference sequencer, the one shipped with the node. It is built so that following it is what pays: a sequencer that builds on the branch the others build on keeps its transactions in the agreed history.
 
-The branches that took in everything the network shared therefore tie, and among them the winner is drawn by a **lottery weighted by capital**. The same random draw that let a branch in also ranks it: the smaller the draw compared with the sequencer's capital, the better. Winning a slot follows capital.
+The reference sequencer builds on the branch that gives its next transaction the most coverage. A branch's own contribution is counted only over what the other sequencers could see and take in during the slot, so holding transactions back until the end of the slot and publishing them only in one's own branch brings nothing.
+
+The branches that took in everything the network shared therefore tie, and among them it prefers the winner of a **lottery weighted by capital**. The same random draw that let a branch in also ranks it: the smaller the draw compared with the sequencer's capital, the better. Winning a slot follows capital.
 
 A sequencer's chance of winning grows with its capital. For each PROX of capital, the chance rises up to about 1% of the supply, stays flat between about 1% and 2%, and declines slowly above 2%; a heavier sequencer still always has a better chance than a lighter one. Between about 1% and 2% of the supply, splitting the same capital over several sequencers does not raise the chance.
 
@@ -61,7 +63,7 @@ The sequencer's controller key, the key that signs its transactions, can now cha
 
 ## Why it works this way
 
-- **Capital decides, not speed.** Before, every sequencer could branch in every slot, and the one that reached the others first usually won. Now the winner is drawn among the branches that took in what the network shared, in proportion to capital.
+- **Capital decides, not speed.** Before, every sequencer could branch in every slot, and the one that reached the others first usually won. Now the sequencers following the reference strategy prefer, among the branches that took in what the network shared, the winner of a lottery in proportion to capital.
 - **Fewer branches, less work.** Every branch costs every node work to check and store. A dozen eligible branches per slot replace one from every sequencer.
 - **No gain from splitting or from moving capital around.** Within the efficient range, several small sequencers have no better chance than one with the same capital. Capital moved between sequencers counts nowhere for a full period, so it cannot follow the draws.
 - **No run of wins keeps itself going.** A winning branch sets the starting point of the next slot's draws, but the capital and the keys those draws are weighed with were fixed a full period earlier, so a winner cannot steer its way to the next win.
@@ -103,7 +105,7 @@ At a supply of 100 million PROX the range runs from about 0.9 to 1.8 million PRO
 
 - **A PROX is a PROX.** Your own tokens and the tokens delegated to you count the same. A sequencer with little of its own and many delegations stands exactly where a rich one with the same capital does.
 - **No reward for being big.** The weight per PROX is highest between about 1% and 2% of the supply and falls above it, so a very large own balance earns less per PROX in the lottery than a sequencer in the range. Splitting the same holding into several sequencers in the range wins only what the holding would win in proportion anyway.
-- **No reward for speed.** Before, the sequencer that reached the others first, usually a large, well-connected one, won most slots. Now holding back or racing brings nothing: the winner is drawn among the branches that took in what the network shared.
+- **No reward for speed.** Before, the sequencer whose branch reached the others first usually won the slot. Now holding back or racing brings nothing: among the branches that took in what the network shared, the reference strategy prefers the lottery's winner.
 - **Proportional, not more.** A larger sequencer still wins more slots than a smaller one, in proportion to its weight. That is the fair share of what it puts at work, not a head start.
 
 ### If you delegate
