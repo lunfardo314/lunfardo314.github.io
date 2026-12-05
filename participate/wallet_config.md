@@ -37,6 +37,7 @@ profile's API settings. The node itself is configured separately — see
 | `api.timeout_sec` | int | Optional HTTP client timeout (seconds)                          |
 | `tag_along.fee` | uint64 | Preferred tag-along fee; the sequencer's declared minimum wins if larger |
 | `tag_along.sequencer_id` | hex chain ID or `random` | Tag-along sequencer (`random` = pick an active one; falls back to default only when unset) |
+| `tag_along.max_fee` | uint64 (motes) | The most ever paid as a tag-along fee; default 1 PROX. A sequencer asking more is refused, not paid |
 | `delegate.minimum_cut` | uint (promille) | Delegator cut this wallet requires from a delegation target. Default `900` |
 | `consolidate.threshold_prox` | uint (PROX) | `proxi node consolidate` acts once the consumable balance exceeds this, over at least two outputs. Default `300` |
 | `consolidate.minimum_balance_prox` | uint (PROX) | Balance the consolidator always keeps in the wallet on plain outputs. Default `100` |
@@ -162,6 +163,7 @@ output (fee). Only one tag-along sequencer is supported at a time.
 | Tag | Type | Default | Description |
 |-----|------|---------|-------------|
 | `tag_along.fee` | uint64 | `1` (template) | *Preferred* fee, not the price paid. See below. Read by `GetTagAlongFee`. |
+| `tag_along.max_fee` | uint64 (motes) | `1000000` (1 PROX) | The most this wallet ever pays as a tag-along fee. See below. Not in the generated profile. Read by `GetTagAlongMaxFee`. |
 | `tag_along.sequencer_id` | hex chain ID or `random` | `random` (template) | Sequencer that should pick up the transaction. `random` picks one that is currently active. Empty falls back to `default_sequencer_id`. Read by `GetTagAlongSequencerID`, which also validates (via the node) that an explicitly named ID is a live sequencer chain. |
 
 ```yaml
@@ -191,6 +193,21 @@ it alone otherwise. Every `proxi` command that builds a tag-along resolves the
 figure this way, so no command can underpay a sequencer by relying on a stale
 profile.
 
+### The fee has a ceiling
+
+A sequencer sets its minimum fee itself, and nothing in the ledger limits it. So
+`tag_along.max_fee` (in motes, 1 PROX when not set) caps what the wallet pays. When the
+fee worked out above would be larger, the command fails instead of paying it:
+
+```
+tag-along fee above tag_along.max_fee: sequencer <ID> requires 5 PROX, profile fee 0.000001 PROX, ceiling 1 PROX
+```
+
+A `tag_along.fee` set above the ceiling makes every command fail the same way. Raise `max_fee` only if you
+mean to pay a sequencer that asks more; otherwise pick another target or use
+`random`, which leaves such sequencers out. The default is ten times the minimum fee a
+sequencer declares unless its operator changes it.
+
 If the target sequencer cannot be read, the command fails rather than falling
 back to `tag_along.fee`: a transaction built on a guessed fee would be ignored
 by the sequencer and would look lost rather than rejected.
@@ -208,12 +225,16 @@ tag_along:
 This is a **complete specification of the target**, not an absent one — it never
 falls back to `default_sequencer_id`. `proxi` draws among the sequencers that are
 currently **active**, meaning their latest settled milestone is no more than five
-slots old, biased by a rating on two criteria: the minimum fee the sequencer asks
-(less is better, counted twice) and its own balance (more is better). It fails
-with an error when none is active:
+slots old, and that ask a fee within `tag_along.max_fee`. The draw is biased by a
+rating: the minimum fee the sequencer asks (less is better, counted five times, so it
+weighs as much as the rest together), its own balance (more is better), and how many
+transactions its chain has made in all and per slot of its life (more is better, up to
+the typical figure among the candidates; each counted twice). It fails with an error
+when none is active, or none asks a fee within the ceiling:
 
 ```
 no sequencer has a settled milestone in the last 5 slot(s): cannot pick a tag-along target at random
+no active sequencer asks a tag-along fee within tag_along.max_fee 1 PROX: cannot pick a tag-along target at random
 ```
 
 That is the point of the setting: naming a fixed sequencer that has since gone
@@ -419,6 +440,11 @@ wallet:
     key_file: proxima.key
     holder_id: <derived holder ID hex>
     # sequencer_id: <own sequencer ID>
+
+# watch:
+#     name1: <holder ID>
+#     name2: <holder ID>
+
 api:
     node_url: http://127.0.0.1:8000
     # oseq1: http://79.137.70.25:8001
@@ -445,6 +471,7 @@ consolidate:
     target_delegation_prox: 10000
 
 mine:
+    payout_address:
     seeker:
         listen:
         token:
@@ -489,8 +516,14 @@ the KDF/cipher parameters plus an optional `hint`.
 
 When a command needs the private key from an encrypted file, `proxi` looks for
 the passphrase in this order:
-1. `PROXIMA_KEY_PASSPHRASE` environment variable;
-2. interactive stdin prompt.
+1. a **passphrase file** in the current directory, named after the key's holder ID
+   (64 hex characters, no extension) and holding the passphrase;
+2. the `PROXIMA_KEY_PASSPHRASE` environment variable (wallet key only: never for the
+   key of `cold_wallet.key_file`);
+3. an interactive prompt.
+
+A passphrase file keeps the key's secret on disk in plain text: use it only on a
+machine you trust, with the file readable by you alone (`chmod 600`).
 
 The decrypted key is cached for the lifetime of the (short-lived) `proxi`
 process, so each command prompts at most once.

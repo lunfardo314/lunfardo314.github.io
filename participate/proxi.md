@@ -158,11 +158,14 @@ transaction would not be picked up.
 The fee paid is `max(tag_along.fee, the minimum fee the target sequencer declares)`.
 A sequencer refuses anything under its declared minimum, so `tag_along.fee` is a
 preference that matters only when it is the larger of the two — raise it to outbid
-other senders, since a sequencer serves its backlog biggest-fee-first.
+other senders, since a sequencer serves its backlog biggest-fee-first. The fee is
+capped by `tag_along.max_fee`, 1 PROX unless set: a sequencer asking more is refused,
+never paid, and the command fails with a message saying so.
 
 `tag_along.sequencer_id` takes a chain ID or the literal `random`, which draws a
-sequencer active within the last five slots, favouring the ones asking a lower fee
-and holding a larger balance, and fails if none is active. Naming a
+sequencer active within the last five slots and asking a fee within the ceiling,
+favouring the ones asking a lower fee, holding a larger balance and working steadily,
+and fails if there is none. Naming a
 sequencer explicitly is the common source of a puzzling failure: if the ID is wrong,
 or that sequencer has stopped, `proxi` builds a transaction tagged along to nobody.
 Everything looks fine but the transaction never confirms. `random` avoids that by

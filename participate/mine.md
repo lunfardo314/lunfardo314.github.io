@@ -118,7 +118,11 @@ chooses where before every round:
 A sequencer includes a transit by taking a payment addressed to it. A reward sent to a
 sequencer or into a top-up is that payment already. A new delegation or a plain output is
 not, so the transit also pays a small inclusion fee to a sequencer: the larger of
-`tag_along.fee` in your profile and the minimum that sequencer asks.
+`tag_along.fee` in your profile and the minimum that sequencer asks, but never more
+than 1 PROX, the fee the ledger fixes for a mine transit. A sequencer asking more would
+not take the transit, so it is never chosen for a new delegation. The miner refuses to
+start if the sequencer in `tag_along.sequencer_id` asks more than that, or more than
+`tag_along.max_fee`.
 
 The choice follows the `consolidate` section of the profile, the same settings
 `proxi node consolidate` reads: with `send_to_sequencer: own` the full reward goes to your
