@@ -96,21 +96,23 @@ never refused by its target as unprofitable.
 **A random draw biased by a rating.** With `autodelegate: random` the target is drawn
 among the sequencers active in the last few slots. The draw is not uniform: the sequencers
 are rated on several criteria and the better rated are drawn more often, though every
-sequencer leaving delegators anything keeps a chance. A sequencer that has set limits on
+candidate keeps a chance. A sequencer that keeps no cut at all is not a candidate, since
+a sequencer working for nothing would run at a loss. Nor is one asking a tag-along fee
+above your `tag_along.max_fee`, since a stop request would have to pay it. A sequencer that has set limits on
 what it freezes and has no room left for the delegation is left out of the draw (see
 [Limit what the sequencer freezes](participate/run_sequencer.md?id=limit-what-the-sequencer-freezes)).
-So is a sequencer below the minimum a sequencer needs to freeze delegations (see below). The criteria are
+So is a sequencer below the minimum a sequencer needs to freeze delegations (see below).
+A delegation is not placed where it would take its target above the efficient range of
+the branch lottery, about 2% of the supply, unless every candidate is already that large
+(see [How a branch is chosen](overview/branch_lottery.md)). The criteria are
 
-* the share of the inflation it leaves delegators (more is better, counted six times,
-  so the price weighs as much as the rest together);
-* its own balance (more is better);
-* the ratio of what is delegated to it over its own balance (less is better, so the
-  crowded ones are drawn less);
-* how many sequencer transactions its chain has made (more is better, up to the typical
-  count among the candidates; counted twice);
-* how many it has made per slot of its life (more is better, up to the typical rate among
-  the candidates, so it ranks gaps in a chain's life, not producing more often; counted
-  twice).
+* the cut it keeps from its delegators' inflation (less is better, counted twice, so the
+  price weighs as much as the other two together);
+* its uptime: in how many of the last 360 slots, about an hour, one of its ordinary
+  transactions (not a branch) made it into the agreed history (more is better);
+* how much the delegation would add to its weight in the branch lottery (more is
+  better): most for a sequencer just below about 1% of the supply, fully for one between
+  about 1% and 2%, about half for a very small one or one above about 2%.
 
 `proxi node seq_rating` prints the current rating and each sequencer's draw chance.
 
@@ -226,8 +228,12 @@ consolidate:
 The tag-along fee and its target come from the `tag_along` section of the profile, as for
 every other wallet command, and are read again before every transaction, so a sequencer
 changing its fee or going quiet does not leave the consolidator building transactions
-nobody picks up. `delegate.minimum_cut` is not read: the consolidator takes the cut each
-sequencer offers.
+nobody picks up. `tag_along.max_fee` (1 PROX unless set) is the most it pays as a fee:
+a random tag-along target asking more is not drawn, a configured one asking more gets no
+transaction, and a stop request to a sequencer asking more is skipped, each with a line
+in the log. Sending to a sequencer with `send_to_sequencer` is not limited by it, since
+the whole amount is the tag-along. `delegate.minimum_cut` is not read: the consolidator
+takes the cut each sequencer offers.
 
 **What you see.** At startup a banner with the settings in force: the account, the
 minimum, when it acts, the destination and the tag-along target. Then one line per event:

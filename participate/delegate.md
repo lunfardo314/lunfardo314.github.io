@@ -211,10 +211,12 @@ The simplest form picks a good target for you automatically:
 proxi node delegate amount <amount>
 ```
 
-This draws a sequencer at random among the active ones that leave at least your cut,
-biased by a rating on several criteria. The share of the inflation it leaves delegators
-weighs as much as all the others together; the others are its own balance, how much is
-already delegated to it, and how steadily its chain has been working (the criteria are
+This draws a sequencer at random among the active ones that leave at least your cut and
+ask a tag-along fee within your `tag_along.max_fee`, biased by a rating on several
+criteria. The cut a sequencer keeps weighs as much as the other two together: its uptime,
+and how much your delegation would add to its weight in the
+[branch lottery](overview/branch_lottery.md). A sequencer your delegation would take above
+about 2% of the supply is passed over while others are available (the criteria are
 listed in [How it delegates](participate/consolidate.md?id=how-it-delegates)). Better
 rated sequencers are drawn more often, but every eligible one keeps a chance, which
 spreads delegations across the network. `proxi node seq_rating` prints the current rating.
