@@ -51,8 +51,7 @@ at about 12:03 UTC. It ships in release **v1.6.0** of `proxima` and `proxi`. In 
 * **Run [the wallet consolidator](participate/consolidate.md) on every mining wallet.**
   It was optional before. Now it is not: see [below](participate/mine.md?id=run-the-consolidator-beside-the-miner).
 
-What changes for everybody, not only miners, is on
-[What changes with upgrade 6](participate/upgrade6.md). How mining works and why it is
+How mining works and why it is
 built this way is on [How mining works](participate/mining_architecture.md).
 
 ## The proof of work
@@ -193,7 +192,7 @@ already in, and without it a miner's delegations slowly stop earning:
   sequencer that can. A delegation earns only while it is frozen.
 * It folds small delegations together, and sweeps plain outputs into consensus.
 * **It moves delegations off small sequencers.** From
-  [upgrade 7](participate/upgrade7.md) a sequencer holding less than **20,000 PROX of its
+  library upgrade 7 a sequencer holding less than **20,000 PROX of its
   own** and less than **100,000 PROX of coverage** (its own balance plus the delegations
   frozen to it) can no longer freeze new delegations, produce branches or work in the last
   ticks of a slot. A delegation already frozen there would

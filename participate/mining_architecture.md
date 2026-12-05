@@ -9,8 +9,7 @@
 This page explains how mining works from **library upgrade 6** on, and why it is built the
 way it is. It is about the design, not about running the software: for that, see
 [Mining](participate/mine.md), [Pluggable nonce seekers](participate/nonce_seeker.md) and
-[The wallet consolidator](participate/consolidate.md). What changes at the upgrade, and when,
-is on [Library upgrade 6](participate/upgrade6.md).
+[The wallet consolidator](participate/consolidate.md).
 
 Mining in Proxima hands out new tokens and does nothing else. It takes no part in
 consensus, which token holders reach by cooperating; see
@@ -271,6 +270,5 @@ more tickets you hold: **the share of steps you win is your share of the hashrat
 - [Pluggable nonce seekers](participate/nonce_seeker.md): the Rust and GPU seekers, and the
   protocol for writing your own.
 - [The wallet consolidator](participate/consolidate.md): keeping mined tokens at work.
-- [Library upgrade 6](participate/upgrade6.md): what changes, and when.
 - [Delegation](participate/delegate.md) and [Put your tokens to work](participate/active_tokens.md):
   where mined tokens earn.

@@ -33,7 +33,6 @@ the transaction to hash, not a key, so a seeker can run on a machine you do not 
 with your key. Every seeker must be the build of release v1.6.0 or later: an older build
 gets no jobs after the slot. Until the slot, mining uses the older work: the GPU seeker
 does not do it, and the CPU seeker does it only with the key. See
-[What changes with upgrade 6](participate/upgrade6.md) and
 [How mining works](participate/mining_architecture.md).
 
 Whatever seekers you run, keep [the wallet consolidator](participate/consolidate.md)

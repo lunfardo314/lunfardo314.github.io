@@ -35,7 +35,7 @@ the rewards are already in, and without it they slowly stop earning:
   one that can, since a delegation earns only while it is frozen;
 * it folds small delegations together and sweeps plain outputs into consensus;
 * it moves delegations off small sequencers, which from
-  [library upgrade 6](participate/upgrade6.md) cannot freeze them; see
+  library upgrade 6 cannot freeze them; see
   [Delegations at small sequencers](participate/consolidate.md?id=delegations-at-small-sequencers)
   below. This works only while those sequencers still run, so start the consolidator now.
 
@@ -163,7 +163,7 @@ until they thaw. The one exception follows.
 
 ## Delegations at small sequencers
 
-From [library upgrade 7](participate/upgrade7.md), slot 283000, a sequencer holding less
+From library upgrade 7, slot 283000, a sequencer holding less
 than **20,000 PROX of its own** and less than **100,000 PROX of coverage** (its own balance
 plus the delegations frozen to it) can no longer freeze new delegations, produce branches
 or work in the last ticks of a slot. It regains all of that once it reaches either bound.

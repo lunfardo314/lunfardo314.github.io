@@ -389,7 +389,7 @@ and topping up is cheaper for you too, since it is one transaction rather than a
 
 Freshly added tokens are subject to the freeze like the rest.
 
-**Topping up someone else's delegation.** From [library upgrade 7](participate/upgrade7.md)
+**Topping up someone else's delegation.** From library upgrade 7
 anyone can top up any delegation, not only its owner, for example a mining pool or an
 exchange paying straight into a user's delegation. Name it with `--delegation`; the request
 goes to its sequencer as above. The tokens become the delegation owner's, and the owner's

@@ -255,8 +255,7 @@ of 1 PROX to a sequencer of the miner's choice, to the key that signed the trans
 then on the miner decides how the reward is split among the transit's other outputs,
 including what it pays the sequencer that includes the transit; the covenant checks only the
 mine chain itself and that those outputs receive exactly the reward. See
-[How mining works](participate/mining_architecture.md) and
-[Library upgrade 6](participate/upgrade6.md).
+[How mining works](participate/mining_architecture.md).
 
 About **3.3 million transits** exhaust the mintable supply. The chain is then dead and no further
 token can be minted this way.
