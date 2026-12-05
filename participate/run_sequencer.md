@@ -35,13 +35,14 @@ sequencer per node**.
 > delegator's share of the inflation up front, so it can only take on as much
 > delegated capital as its own balance can afford.
 >
-> A bigger balance does not by itself make a sequencer more competitive. What
-> decides that is how close it sits to the network's *centre of mass*, where mass
-> is balance plus frozen coverage and distance is round-trip time; see
-> [Where the node sits in the network](participate/run_access.md?id=where-the-node-sits-in-the-network).
-> What the balance does show is how much the operator has
-> committed to providing sequencing services to other token holders — skin in the
-> game — which is why delegators and users tend to prefer heavier sequencers.
+> How often a sequencer wins a branch, and with it the branch bonus, follows its
+> capital: its own balance plus the delegations frozen with it, both counting the
+> same. Speed no longer decides: the winner is drawn by a lottery weighted by
+> capital, most efficient for a sequencer holding between about 1% and 2% of the
+> supply. See [How a branch is chosen](overview/branch_lottery.md), which also
+> gives practical advice on size, delegations and the cut. Winning a branch earns
+> only that fixed 1 PROX bonus: the sequencer's chain inflation, its cut of its
+> delegators' inflation and the tag-along fees it collects do not depend on it.
 >
 > The ledger deliberately leaves this to competition: a sequencer's cut is a price
 > it publishes, delegators and senders choose among sequencers, and nothing sets the
@@ -49,9 +50,10 @@ sequencer per node**.
 >
 > Most delegations do not come from someone choosing by hand. `proxi node mine` places
 > its rewards, and the optional consolidator a wallet's surplus, with a sequencer drawn
-> by a rating: the share it leaves delegators weighs as much as everything else
-> together, then its balance, how crowded it is with delegations, and how steadily its
-> chain has produced. `proxi node seq_rating` shows where your sequencer stands.
+> by a rating: the cut it keeps weighs as much as the other two criteria together,
+> its uptime over the last 360 slots and how much the delegation would add to its
+> lottery weight. A sequencer keeping a cut of 0 is left out. `proxi node seq_rating`
+> shows where your sequencer stands.
 
 ## Prerequisites
 
@@ -71,6 +73,9 @@ a sequencer is the node that suffers most from a clock that is off.
   delegations frozen to it. Below both, the sequencer keeps running: it issues milestones,
   takes tag-alongs and keeps its frozen delegations until they expire, but it issues no
   branches and freezes no new delegations.
+* **Above that,** the sequencer branches only in the slots where its random draw allows
+  it, more often the more capital it has (see
+  [How a branch is chosen](overview/branch_lottery.md)).
 
 The sequencer's own balance is controlled by a key that sits on an always-online server.
 To keep less there, qualify by coverage: delegate the rest to your own sequencer from a
@@ -90,6 +95,15 @@ transaction whose output is a fresh **sequencer chain origin** holding `<amount>
 tokens, and records the new chain ID in your `proxi.yaml` as
 `wallet.sequencer_id`. It does **not** touch `proxima.yaml` — node-side
 configuration is a separate, manual step (below).
+
+The key that signs the origin also becomes the chain's **VRF key**, the key its
+random draw for the branch lottery is checked against; there is no separate key to
+give. The draw's key can change only in the first slot of a 60-slot period, to the
+key that signs that transaction. So if you later change the controller key, the
+sequencer cannot branch until the next period starts and the draw's key moves to the
+new controller, and its capital counts in the lottery again only one full period after
+that: up to 20 minutes without a branch. A new chain weighs in the lottery only 60 to
+120 slots after it is created.
 
 Leave enough tokens in your wallet, say 100 PROX, for ongoing fees and spending —
 don't put your entire balance into the chain. Optional flags seed the chain's initial sequencer
@@ -111,19 +125,10 @@ proxi node seq set-params --min_topup 500000000
 
 `proxi node seq info` shows the minimum in effect.
 
-Another, `--bonus`, is the **branch bonus** your sequencer asks, in motes, from 1 to
-5000000 (5 PROX). From [library upgrade 7](participate/upgrade7.md) each sequencer chooses
-the bonus its branches earn. Among branches of equal coverage the one with the highest
-lottery number minus its bonus wins, so asking less wins more often but earns less each
-time; with N sequencers competing the bonus settles near 10 / N PROX. Without the setting
-the sequencer asks 5 PROX, the most allowed, and loses nearly every tie to a sequencer
-asking less. For example, to ask 0.5 PROX:
-
-```
-proxi node seq set-params --bonus 500000
-```
-
-`proxi node seq info` shows the bonus asked.
+The branch bonus is a fixed 1 PROX, added on top of the branch's chain inflation;
+`set-params --bonus` has no effect and only warns. `proxi node seq info` shows the
+sequencer's lottery capital, the efficient range at today's supply, how much one more
+PROX would add, and about how often the sequencer may branch.
 
 Verify the new chain:
 
@@ -165,12 +170,15 @@ sequencer:
   node clamps any smaller value up to the ledger minimum.
 - `enable: false` keeps the node a plain access node.
 
-- **`produce_branches`** is `false` by default: the sequencer does not issue
-  branch transactions and does not compete for the branch inflation bonus. It
-  still captures chain inflation, services tag-along and delegation freezing, and
-  its milestones reach committed state via other sequencers' branches. Opt in
-  only if you intend to compete for the bonus and have the CPU and latency
-  headroom — a handful of branching sequencers per slot is all the network needs.
+- **Branches need no setting.** Every sequencer above the minimum branches in the
+  slots its draw allows. `produce_branches` is still read but has no effect.
+- **Quiet slots.** In a slot where the sequencer has no tag-along or delegation
+  request to process, it sends only a few transactions: one to start the slot, one
+  backing the slot's best transactions and, when it may branch, its final transaction
+  and branch. As soon as work arrives it sends as usual for the rest of the slot.
+  This saves every node work, and its pattern shows nothing about its draws. Set
+  `never_lazy: true` to keep the sequencer sending all its transactions in every
+  slot.
 
 The other sequencer options (`max_tag_along_inputs`, `tag_along_drain_rate`,
 `logging`, `force_activity`, `standalone`, …) are documented in
@@ -215,7 +223,7 @@ the controller key should not be the one taking requests from strangers.
 
 The log shows the sequencer configuration on startup. It typically takes ~10–15
 seconds (to fill its tip pool) before the sequencer begins issuing transactions
-and earning inflation, including the branch inflation bonus when it wins a branch.
+and earning inflation, plus the fixed 1 PROX bonus whenever it wins a branch.
 
 ## Point your wallet at your own sequencer
 
@@ -297,6 +305,12 @@ chain limit how much it takes on:
   one epoch, 300 unless you set it; `--max_frozen_delegations default` goes back to 300.
   All delegations frozen into one epoch become free at the same moment, and this keeps
   the work of freezing them again within one or two of the sequencer's transactions.
+
+`--max_frozen` also keeps the sequencer within the lottery's efficient range: above
+about 2% of the supply each further PROX of capital counts only half (see
+[How a branch is chosen](overview/branch_lottery.md)). Set it to about 2% of the supply
+less your own balance, and raise it as the supply grows. Wallets also stop placing
+delegations that would take a sequencer above that.
 
 Both are set like the other parameters, for example:
 

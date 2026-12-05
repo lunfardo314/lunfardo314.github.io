@@ -8,6 +8,7 @@ Overview of Proxima concepts
 Reference
 - [UTXO ledger](overview/utxo_ledger.md)
 - [Cooperative consensus](overview/consensus.md)
+- [How a branch is chosen](overview/branch_lottery.md)
 - [Safety and liveness](overview/safety_liveness.md)
 - [Delegation and liveness](overview/delegation.md)
 - [Being permissionless. Bootstrap](overview/permissionless.md)
