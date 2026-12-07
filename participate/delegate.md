@@ -92,8 +92,9 @@ every way a sequencer might behave badly.
 * `proxi node allchains -l` lists all active delegations in the network.
 * `proxi node allchains -o` (add `-v` for detail) lists delegation owners and their
   delegations.
-* `proxi node delegate status` lists all delegations controlled by your wallet.
-  `proxi node delegate status <delegation ID>` (add `-v` for detail) shows one
+* `proxi node delegate status` lists all delegations controlled by your wallet, and marks
+  a target that has announced it is shutting down or has been down for more than one
+  epoch. `proxi node delegate status <delegation ID>` (add `-v` for detail) shows one
   delegation.
 
 To browse rather than query, any node serves a **chain explorer** in the browser at
@@ -219,7 +220,10 @@ and how much your delegation would add to its weight in the
 about 2% of the supply is passed over while others are available (the criteria are
 listed in [How it delegates](participate/consolidate.md?id=how-it-delegates)). Better
 rated sequencers are drawn more often, but every eligible one keeps a chance, which
-spreads delegations across the network. `proxi node seq_rating` prints the current rating.
+spreads delegations across the network. A sequencer whose operator has announced that it
+is shutting down is never drawn (see
+[Shut down a sequencer](participate/run_sequencer.md?id=shut-down-a-sequencer)).
+`proxi node seq_rating` prints the current rating, and lists such sequencers separately.
 
 To choose the target and terms yourself:
 
@@ -227,7 +231,8 @@ To choose the target and terms yourself:
 proxi node delegate amount <amount> [-q <target sequencer ID>] [--cut <promille>]
 ```
 
-* `-q` / `--delegation_target` — the sequencer to delegate to.
+* `-q` / `--delegation_target` — the sequencer to delegate to. If it has announced that
+  it is shutting down, `proxi` warns and goes ahead, since you chose it.
 * `--cut` — your inflation cut in promille (default `900`).
 
 A new delegation must hold at least the storage deposit of the delegation output, about 41.75 PROX today, and never less than the smallest amount that earns inflation, about 30.67 PROX. `proxi node delegate amount` refuses a smaller amount before asking you to confirm.
@@ -255,8 +260,9 @@ So a delegation made by hand is not fire-and-forget. Either look at it from time
 with `proxi node delegate status`, and if its target no longer freezes it, end it and
 delegate again at the going rate, or let [the wallet consolidator](participate/consolidate.md)
 do that for you: among other things it re-delegates any of your delegations whose target
-has become inactive or refuses it as loss-making, to a sequencer drawn by the current
-rating. Running it once in delegation mode is enough to re-place a stranded delegation.
+has become inactive, has announced that it is shutting down, or refuses it as
+loss-making, to another sequencer (see
+[Where a moved delegation goes](participate/consolidate.md?id=how-it-delegates)). Running it once in delegation mode is enough to re-place a stranded delegation.
 
 ## The freeze period
 
@@ -354,7 +360,11 @@ Whenever the delegation is not frozen (`unlockable by the owner` or `on hold`) y
   `-t a/<holder ID>`. Give several IDs to end several delegations in one transaction.
 * **Continue it** — `proxi node delegate chain <delegation ID> [--cut <promille>]
   [-q <sequencer ID>] [--add <amount>]` re-delegates the same chain to the same or a
-  different sequencer, optionally moving more tokens in at the same time. The tag-along
+  different sequencer, optionally moving more tokens in at the same time. Without `-q` the
+  sequencer is drawn as for a new delegation, with one exception: when the sequencer the
+  delegation leaves has announced a shutdown or has been down for more than one epoch,
+  the alternative its operator named is taken instead, if it could be drawn itself (see
+  [Where a moved delegation goes](participate/consolidate.md?id=how-it-delegates)). The tag-along
   fee comes out of the delegation, so the command refuses, before sending anything, a
   delegation that cannot pay the fee or that the fee would bring under the minimum of a
   delegation (see [Delegating](participate/delegate.md?id=delegating)); add tokens with

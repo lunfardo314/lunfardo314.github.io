@@ -31,8 +31,9 @@ pages called it optional for miners; that no longer holds. The miner places each
 reward (see [Mining](participate/mine.md)); the consolidator looks after the delegations
 the rewards are already in, and without it they slowly stop earning:
 
-* it re-delegates a delegation whose sequencer stopped, or can no longer freeze it, to
-  one that can, since a delegation earns only while it is frozen;
+* it re-delegates a delegation whose sequencer stopped, can no longer freeze it, or has
+  announced that it is shutting down, to one that can, since a delegation earns only
+  while it is frozen;
 * it folds small delegations together and sweeps plain outputs into consensus;
 * it moves delegations off small sequencers, which from
   library upgrade 6 cannot freeze them; see
@@ -101,7 +102,9 @@ a sequencer working for nothing would run at a loss. Nor is one asking a tag-alo
 above your `tag_along.max_fee`, since a stop request would have to pay it. A sequencer that has set limits on
 what it freezes and has no room left for the delegation is left out of the draw (see
 [Limit what the sequencer freezes](participate/run_sequencer.md?id=limit-what-the-sequencer-freezes)).
-So is a sequencer below the minimum a sequencer needs to freeze delegations (see below).
+So is a sequencer below the minimum a sequencer needs to freeze delegations (see below),
+and one whose operator has announced that it is shutting down (see
+[Shut down a sequencer](participate/run_sequencer.md?id=shut-down-a-sequencer)).
 A delegation is not placed where it would take its target above the efficient range of
 the branch lottery, about 2% of the supply, unless every candidate is already that large
 (see [How a branch is chosen](overview/branch_lottery.md)). The criteria are
@@ -115,6 +118,21 @@ the branch lottery, about 2% of the supply, unless every candidate is already th
   about 1% and 2%, about half for a very small one or one above about 2%.
 
 `proxi node seq_rating` prints the current rating and each sequencer's draw chance.
+
+**Where a moved delegation goes.** When the consolidator moves a delegation to another
+sequencer, it picks the new one in this order:
+
+1. the sequencer set in `autodelegate`, if there is one. It is used even when it has
+   announced a shutdown, since you chose it; the consolidator logs a warning;
+2. otherwise, when the sequencer the delegation leaves has announced a shutdown or has
+   been down for more than one epoch (600 slots, about 1 hour 42 minutes), the
+   alternative sequencer its operator named, if it could be drawn at random: active, not
+   shutting down itself, keeping a cut, able to freeze and with room for the delegation, a tag-along fee within
+   your ceiling (the efficient range of the lottery is not checked for it). Only that one alternative is tried: if it is itself shutting down or cannot
+   take the delegation, its own alternative is not followed, and the log says why;
+3. otherwise a random draw, as above.
+
+A delegation still frozen cannot be moved: it is moved once its freeze ends.
 
 **Two numbers shape the delegation set:** how many delegations to have, and how large
 one should be. The defaults are **5 delegations of 10,000 PROX**. The consolidator grows
