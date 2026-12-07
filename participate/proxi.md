@@ -329,7 +329,9 @@ which a sequencer does automatically. After the window your wallet can reclaim i
 Beyond these, `proxi node` has commands for chains (`mkchain`, `endchain`, `chain`,
 `allchains`), delegation (the `proxi node delegate` group), native tokens
 (`proxi node foundry`), sequencer control (`proxi node seq`, for example
-`seq set-params` to change a sequencer's fee, cut or minimum top-up), peers and sync status,
+`seq set-params` to change a sequencer's fee, cut or minimum top-up, or to announce that
+it is being shut down with `--decommissioning true` and `--alt_target <chain ID>`; see
+[Shut down a sequencer](participate/run_sequencer.md?id=shut-down-a-sequencer)), peers and sync status,
 and more. Run `proxi node -h` to see the full list, and `proxi node <command> -h` for
 the details of each.
 

@@ -296,8 +296,11 @@ reasonable choice.
 When your sequencer freezes a delegation, it pays the delegator in advance the
 delegator's share of the inflation for the whole freeze, up to 60 epochs. An epoch is
 600 slots, about 1 hour 42 minutes, so a freeze lasts up to about 4.3 days. The
-sequencer earns the advance back over that time. Two parameters on the sequencer's
-chain limit how much it takes on:
+sequencer earns the advance back over that time. The advance comes out of the
+sequencer's own balance: when the balance cannot pay it for the whole freeze, the
+sequencer freezes the delegation for the longest span it can pay for, and when it
+cannot pay even one epoch, it does not freeze the delegation at all. Two parameters on
+the sequencer's chain limit how much it takes on:
 
 * `--max_frozen <motes>`: the most delegated tokens the sequencer holds frozen at once
   (1 PROX = 1,000,000 motes). There is no limit unless you set one;
@@ -336,15 +339,35 @@ delegation frozen to it, and those delegators' tokens stay locked, earning nothi
 until their freezes end. Stopping costs nothing once no delegation is frozen. To get
 there:
 
-1. Stop freezing:
+1. Announce the shutdown, name a sequencer to take your delegations, and stop freezing:
 
    ```
-   proxi node seq set-params --max_frozen 0
+   proxi node seq set-params --decommissioning true --alt_target <chain ID> --max_frozen 0
    ```
 
    Keep the node running. Each frozen delegation becomes free when its freeze ends, at
-   most about 4.3 days later. Delegators who run `proxi node consolidate` are moved to
-   other sequencers automatically; others can take their tokens back themselves.
+   most about 4.3 days later. Delegators who run `proxi node consolidate` are then moved
+   automatically: to the sequencer named by `--alt_target` if it can take them, otherwise
+   to one drawn at random. Others can take their tokens back themselves.
+
+   The three settings do different things:
+
+   * `--decommissioning true` is only an announcement to wallets. They stop drawing
+     your sequencer at random for new delegations, and the consolidator moves delegations off it as
+     soon as it can. It does not change what your sequencer does.
+   * `--alt_target <chain ID>` suggests where those delegations should go. It must be a
+     sequencer chain the ledger knows, and not your own; `set-params` refuses anything
+     else. Wallets take it only if that sequencer can take the delegation by the same
+     rules as one drawn at random: it is running, is not itself shutting down, leaves
+     delegators a share and has room. They do not follow its own `--alt_target` further.
+     Wallets also follow it when your sequencer has been down for more than one epoch,
+     so it is worth setting even with no shutdown planned. `--alt_target none` removes it.
+   * `--max_frozen 0` is what stops your sequencer freezing. Without it, it keeps
+     freezing delegations that are still sent to it, for example by wallets that
+     chose it explicitly.
+
+   You can announce the shutdown earlier than you stop freezing, and set the three
+   separately. `proxi node seq info` shows all three.
 2. Check progress with `proxi node seq info`. Its decommissioning section shows how many
    delegations are still frozen, when the last freeze ends, the advance you would lose by
    stopping now, and how many requests are still waiting for the sequencer. When nothing
