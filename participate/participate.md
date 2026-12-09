@@ -36,6 +36,7 @@ Frontend and wallet developers who want a private node to build against can spin
 * [Running a sequencer node](participate/run_sequencer.md) — run a sequencer chain.
 * [Running a standalone developer node](participate/run_standalone.md) — a throwaway single-node network for frontend/wallet development.
 * [Node configuration reference](participate/node_config.md) — every `proxima.yaml` tag.
+* [The dagstore](participate/dagstore.md) — long-term storage of the transaction history: running a dagstore, feeding one from your node, and deleting your node's old history behind it.
 
 ## Contribute
 

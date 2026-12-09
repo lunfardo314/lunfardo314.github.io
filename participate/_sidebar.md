@@ -13,3 +13,4 @@ Join Proxima
 - [Running a sequencer node](participate/run_sequencer.md)
 - [Running a standalone developer node](participate/run_standalone.md)
 - [Node configuration reference](participate/node_config.md)
+- [The dagstore](participate/dagstore.md)
