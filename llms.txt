@@ -70,6 +70,7 @@ An ordered four-page spine, then reference pages behind it.
 - [Running a standalone developer node](https://lunfardo314.github.io/participate/run_standalone.md): a local node for frontend and wallet developers.
 - [Node configuration](https://lunfardo314.github.io/participate/node_config.md): every YAML tag read by the node, in `proxima.yaml`. The most detailed page on the site.
 - [Wallet configuration](https://lunfardo314.github.io/participate/wallet_config.md): the `proxi.yaml` profile read by the CLI wallet.
+- [The dagstore](https://lunfardo314.github.io/participate/dagstore.md): the long-term history of the tangle: what the dagstore keeps and how, running one (downloads, config, first sync, replicas, archives, the query API), feeding one from a node, and deleting the node's old history behind it (`txstore.purge`).
 
 ## Blog
 

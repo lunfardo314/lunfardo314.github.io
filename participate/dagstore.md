@@ -9,7 +9,7 @@ This page is for two kinds of operators:
 
 The dagstore is a separate program in its own repository, [`lunfardo314/dagstore`](https://github.com/lunfardo314/dagstore). Its full design is in [SPEC.md](https://github.com/lunfardo314/dagstore/blob/main/SPEC.md), the build and run commands in its [README](https://github.com/lunfardo314/dagstore/blob/main/README.md), and what is not done yet in [TODO.md](https://github.com/lunfardo314/dagstore/blob/main/TODO.md).
 
-> **Early development.** The dagstore is at version v0.1.0. It runs against the live network, syncing the history from genesis, but it has not been run by anyone outside the project yet, and its database format may still change; a new format so far has meant syncing again from an empty database. The network itself is in its pre-launch phase and may be reset, history included.
+> **Early development.** The first release is [v0.1.5](https://github.com/lunfardo314/dagstore/releases/tag/v0.1.5), of December 2026. Two dagstores run against the live network, one of them outside the project, holding the history from genesis. The database format may still change; a new format comes either with a migration command or with a sync from an empty database. The network itself is in its pre-launch phase and may be reset, history included.
 
 ## Why a dagstore
 
@@ -88,7 +88,7 @@ When the network activates a new library, the dagstore fetches and proves it, an
 
 ### Storage
 
-The database is a single SQLite file. Each transaction's bytes are compressed. Measured on real history, it takes about 0.8 KB per stored transaction, everything included; at the network's load of late 2026, that is a few gigabytes a day, about a terabyte a year.
+The database is a single SQLite file. Each transaction's bytes are compressed. On the live network it takes about 1 KB per stored transaction, everything included: in December 2026 the history from genesis was about 122 million transactions in 125 GB, growing by about 1 GB a day at the network's load then.
 
 ## Running a dagstore
 
@@ -97,19 +97,26 @@ The database is a single SQLite file. Each transaction's bytes are compressed. M
 * **A machine** that is always on, with a public IP address and one open UDP port for peer-to-peer connections. No sequencer, no tokens and no keys other than a peer-to-peer identity are needed.
 * **Fast disks.** Use SSD or NVMe. On spinning disks the database works, but restarts after a long stop and some maintenance steps take hours instead of minutes.
 * **Disk space** for the whole history (see [Storage](participate/dagstore.md?id=storage)), with room to grow, plus as much again if you plan to move old history into archive segments.
-* **Go 1.26** to build it.
+* **The programs**: a [release](https://github.com/lunfardo314/dagstore/releases) for Linux, Windows or macOS, or Go 1.26 to build them from source.
 * **Feeders**: one or more node operators willing to declare your dagstore (see [Choosing feeders](participate/dagstore.md?id=choosing-feeders)). Without a feeder, a dagstore can only serve a database it already has.
 * **A node API** to fetch the ledger libraries from, once, when the database is created. Any public access node will do, for example `http://79.137.70.25:8001`; the proof that comes with the libraries makes the choice of node a matter of convenience, not of trust.
 
-### Build
+### Getting the programs
+
+Each [release](https://github.com/lunfardo314/dagstore/releases) has a zip for Linux, Windows and macOS with the four programs: `dagstore`, `dagstore-archive`, `dagstore-import` and `dagstore-migrate`. Unpack it and check:
+
+```
+./dagstore -version
+```
+
+To build from source instead:
 
 ```
 git clone https://github.com/lunfardo314/dagstore
 cd dagstore
-go build -o dagstore ./cmd/dagstore
-go build -o dagstore-archive ./cmd/dagstore-archive
-go build -o dagstore-migrate ./cmd/dagstore-migrate
-./dagstore -version
+git checkout v0.1.5          # the release tag, or main for the newest code
+go build -o bin/ ./cmd/...
+./bin/dagstore -version
 ```
 
 The dagstore is built against an exact version of the Proxima code, named in its `go.mod`; you do not need a Proxima checkout.
@@ -225,7 +232,9 @@ On first start with an empty database, the dagstore:
 3. fetches the list of branches from the oldest slot the feeders hold up to the present. This takes a while (a few hours for the first two months of the network) and the dashboard shows its progress;
 4. walks the history from the oldest branch forward, pulling what it does not have, and seals branch after branch.
 
-At the default pace of 5 pulls a second per feeder, a sync from genesis takes weeks. With the feeders' operators' agreement, raise the pace for the first sync, for example to 100 per feeder and 300 in all, and lower it again once the dagstore has reached the present. While raising it, ask the feeders' operators to watch their nodes' CPU and the `proxima_peering_outMsgDropped` metric: a node that starts dropping outgoing messages is being asked for more than its link can carry. More feeders speed the sync up more safely than a higher pace per feeder.
+**The fastest way is from another dagstore.** If the operator of a running dagstore agrees to feed yours (see [Running a replica](participate/dagstore.md?id=running-a-replica)), yours receives the history as a stream, at several hundred to a few thousand transactions a second: the full history takes about two days, and the nodes are not loaded at all. Nodes as feeders are still needed for the present.
+
+**From nodes only**, at the default pace of 5 pulls a second per feeder, a sync from genesis takes weeks. With the feeders' operators' agreement, raise the pace for the first sync, for example to 100 per feeder and 300 in all, and lower it again once the dagstore has reached the present. While raising it, ask the feeders' operators to watch their nodes' CPU and the `proxima_peering_outMsgDropped` metric: a node that starts dropping outgoing messages is being asked for more than its link can carry. More feeders speed the sync up more safely than a higher pace per feeder.
 
 Once the walk reaches the present, the feeders' pushes deliver nearly everything before it is needed, and pulls become rare.
 
@@ -234,7 +243,7 @@ Once the walk reaches the present, the feeders' pushes deliver nearly everything
 * **The dashboard** at the `listen` address (`http://127.0.0.1:8090/` by default): sync progress, where the store stands (oldest branch, newest sealed branch, canonical tip, the feeders' latest reliable branch), each feeder with its state, transactions received and pulled, missing and lost transactions, the database size, the libraries and any alarm.
 * **`/status`** (JSON): the same in one cheap call, for scripts.
 * **`/metrics`**: Prometheus metrics, every name starting with `dagstore_`. The ones to watch: `dagstore_lag_slots{point="sealed_canonical"}` (how far the newest sealed branch is behind the current slot), `dagstore_alarms`, `dagstore_feeders_alive`, `dagstore_lost_total` and `dagstore_db_bytes`. The full list is in [SPEC.md](https://github.com/lunfardo314/dagstore/blob/main/SPEC.md), under *Rollout*.
-* **The log**, on standard error: start-up, a stats line every 10 minutes, warnings and errors.
+* **The log**, on standard error: start-up, a stats line every 10 seconds in live mode (sync phase, progress, rates, pending pulls, feeders alive), feeders and replicas connecting and disconnecting, warnings and errors.
 
 In normal operation the newest sealed branch stays about 120 to 130 slots behind the present, the canonical depth. If it stops moving, look at the dashboard's gaps panel (a transaction no one has sent yet), the alarms (an unknown library), and whether any feeder is alive.
 
@@ -262,7 +271,7 @@ Lists are paged and slot ranges limited to 1,000 slots; every endpoint and its l
 ### Maintenance
 
 * **Stopping.** Stop the dagstore with SIGTERM (what `systemctl stop` sends) and let it finish. While it is stopped, the nodes that purge behind it stop deleting; nothing else is affected.
-* **Upgrading.** Pull the repository, build, and restart. When the network announces a ledger upgrade that changes the transaction format, upgrade the dagstore before the upgrade's slot, or it stops sealing there until you do.
+* **Upgrading.** Download the new release, or pull the repository and build, and restart. When the network announces a ledger upgrade that changes the transaction format, upgrade the dagstore before the upgrade's slot, or it stops sealing there until you do.
 * **A new database format.** A new version may change the database format. It then either brings a migration command (`dagstore-migrate -db <file>`, run with the dagstore stopped; it can be run again if interrupted) or refuses the old database, in which case the history is synced again from an empty database. The repository's README says which.
 * **After a long stop**, on a large database, the first queries are slow until the operating system has read the database into memory again. Reading the file once speeds that up: `cat dagstore.db > /dev/null`.
 * **A long-held read.** SQLite keeps new writes in a separate log file (`dagstore.db-wal`) while any reader is still looking at an older version of the data. The dagstore keeps its own reads short and folds the log back every minute. The warning "WAL not truncated: a reader holds an old snapshot" repeated for a long time means something else holds a read open, such as an `sqlite3` shell left open on the database: close it.
@@ -287,7 +296,7 @@ To keep a second copy, or to serve the public without loading the dagstore the n
 * on the replica: the first dagstore in `peering.peers` and in `peering.feeders`;
 * on the first dagstore: the replica in `peering.peers` and in `peering.dagstores`.
 
-Two dagstores may also feed each other. A replica syncs from its source much faster than from nodes (200 pulls a second by default), since the source holds the whole history. Nodes act only on dagstores they declared, so a replica nobody declared never causes a node to delete anything.
+Two dagstores may also feed each other. A replica far behind its source gets the history as a **stream**: the source sends it range by range, 500 slots at a time, everything it has sealed, and the replica's walk follows the stream. That is far faster than pulling, several hundred to a few thousand transactions a second, depending mostly on the replica's machine. What the stream does not carry is pulled from the source, at up to 200 a second. Nodes act only on dagstores they declared, so a replica nobody declared never causes a node to delete anything.
 
 ## Feeding a dagstore from your node
 
