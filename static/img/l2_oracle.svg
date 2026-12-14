@@ -5,7 +5,7 @@
   <rect x="0" y="0" width="880" height="380" rx="14" fill="#ffffff"/>
   <text x="24" y="34" font-size="17" font-weight="bold" fill="#222">L1: consensus on the feeds</text>
   <text x="470" y="34" font-size="17" font-weight="bold" fill="#222">L2: aggregation and enforcement</text>
-  <line x1="440" y1="50" x2="440" y2="330" stroke="#ccc" stroke-dasharray="5,5"/>
+  <line x1="440" y1="112" x2="440" y2="330" stroke="#ccc" stroke-dasharray="5,5"/>
 
   <g font-size="12" fill="#222">
     <rect x="24" y="60" width="120" height="70" rx="6" fill="#fdf3d6" stroke="#c9a227"/>
