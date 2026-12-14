@@ -112,7 +112,9 @@ parameters: `--fee`, the minimum tag-along fee, 0.1 PROX unless given, and `--ma
 sequencer's cut in promille, 50 unless given, so that it meets the delegators' default
 cut of 900; `--greedy` and `--pace`; and the immutable delegation params `--epoch-slots`
 and `--max-frozen-epochs`. The mutable parameters can be changed later on-chain with
-`proxi node seq set-params`.
+`proxi node seq set-params`. Run without flags, `set-params` only shows the current
+parameters and asks for no key; with `-q <chain ID>` it shows those of any other
+sequencer.
 
 One of them, `--min_topup`, is the smallest
 [top-up](participate/delegate.md) your sequencer accepts into a delegation, given in
@@ -329,6 +331,63 @@ Wallets read them from the chain. When the sequencer has no room for a delegatio
 nothing more, which is how you shut it down (next section).
 
 The node configuration key `sequencer.max_frozen_delegations` is no longer read.
+
+## Vote and signal with oracle data
+
+A sequencer can declare key/value pairs, its **oracle data**, in the transactions it
+produces anyway. Every branch collects the declarations of its slot into one table of
+who declared what, and every node checks the hash of that table, which the branch
+carries. The first use is voting: when a change to the protocol is proposed, the
+proposer names a key, such as `vote1`, and sequencers declare their position under it.
+Nothing is binding: the table is a public record of what each sequencer declared, slot
+by slot, and anyone can weigh it, for example by each sequencer's capital. The idea is
+explained in [Oracle data in Proxima](blog/oracle_data.md).
+
+**Every node must run v1.9.4 or later before slot 542000** (Monday 2026-12-21 12:13:38
+UTC). From that slot nodes reject a branch whose hash does not match its table, and a
+node on an earlier release would keep following branches the network rejects. Before
+the slot, a mismatch is only logged. A sequencer on an earlier release declares nothing.
+
+Set a value with `set-params`. The key is 1 to 8 printable ASCII characters, with no
+spaces; the value is a UTF-8 string, or `0x` followed by hex for raw bytes, up to 255
+bytes:
+
+```
+proxi node seq set-params --set-oracle-value vote1:y --until-slot 560000
+```
+
+* `--set-oracle-value <key>:<value>` sets a value. The key runs up to the first `:`.
+  The option may be repeated to set several keys in one command.
+* `--until-slot <slot>` makes the values set by the same command stop after that slot
+  (inclusive). Without it, a value is declared until you remove it.
+* `--remove-oracle-value <key>` removes a key. It may be repeated.
+
+Each command is one set-params request, at its usual fee. To change a vote, set the key
+again with the new value; to withdraw it, remove the key. `proxi node seq info` lists the
+values your sequencer is set to declare under `oracle`, each key with its value and
+either its until slot or "until removed". The values are stored in the
+sequencer's chain, so they stay in effect whatever node runs the sequencer. The sequencer
+declares them once per slot, in its first transaction of the slot other than a branch.
+A slot in which that transaction does not make it into the next branch has no value from
+your sequencer.
+
+A node can also declare values from its configuration, without a request on the chain,
+in a `sequencer.oracle` section of `proxima.yaml` with the same format. A key set on the
+chain takes precedence over the same key in the node configuration:
+
+```yaml
+sequencer:
+  oracle:
+    vote1: "y"
+```
+
+To read the results, open the oracle data page of any node, `http://<node>:8001/oracle_data`.
+It shows the table of the latest reliable branch: the keys ranked by the capital of the
+sequencers declaring them, each with every sequencer's value and capital, refreshed every
+10 seconds. The same data is in the API at `/api/v1/get_oracle_data`: the latest
+reliable branch by default, `?branch=<transaction ID>` for one branch, and `&back=1` for
+the branch before it on the same line. A branch built by a node on an earlier release
+carries no hash, and the API reports it as uncommitted.
 
 ## Shut down a sequencer
 

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" width="880" height="250" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="250" rx="14" fill="#ffffff"/>
+  <text x="24" y="34" font-size="17" font-weight="bold" fill="#222">Checking one value without trusting the node that served it</text>
+  <g font-size="13" fill="#222" text-anchor="middle">
+    <rect x="24" y="64" width="170" height="96" rx="8" fill="#e3effb" stroke="#3a78b5"/>
+    <text x="109" y="90" font-weight="bold">a value</text>
+    <text x="109" y="114" font-size="12">"A says BTC/USD</text>
+    <text x="109" y="132" font-size="12">= 97012 at slot s"</text>
+
+    <rect x="236" y="64" width="170" height="96" rx="8" fill="#fdf3d6" stroke="#c9a227"/>
+    <text x="321" y="90" font-weight="bold">the table</text>
+    <text x="321" y="114" font-size="12">from any node,</text>
+    <text x="321" y="132" font-size="12">archive or mirror</text>
+
+    <rect x="448" y="64" width="170" height="96" rx="8" fill="#e6f4ea" stroke="#3c8d5a"/>
+    <text x="533" y="90" font-weight="bold">the branch</text>
+    <text x="533" y="114" font-size="12">carries the</text>
+    <text x="533" y="132" font-size="12">commitment</text>
+
+    <rect x="660" y="64" width="196" height="96" rx="8" fill="#e6f4ea" stroke="#3c8d5a"/>
+    <text x="758" y="90" font-weight="bold">state root of the branch</text>
+    <text x="758" y="114" font-size="12">what the reader</text>
+    <text x="758" y="132" font-size="12">already trusts</text>
+  </g>
+  <g stroke="#555" stroke-width="1.6" fill="none">
+    <path d="M194,112 L232,112" marker-end="url(#b)"/>
+    <path d="M406,112 L444,112" marker-end="url(#b)"/>
+    <path d="M618,112 L656,112" marker-end="url(#b)"/>
+  </g>
+  <g font-size="12" fill="#555" text-anchor="middle">
+    <text x="214" y="190">is in it</text>
+    <text x="426" y="190">its hash equals</text>
+    <text x="426" y="206">the commitment</text>
+    <text x="638" y="190">Merkle proof</text>
+    <text x="638" y="206">of the commitment</text>
+  </g>
+  <text x="24" y="236" font-size="12" fill="#777">Only the state root is trusted, not whoever served the data.</text>
+</svg>

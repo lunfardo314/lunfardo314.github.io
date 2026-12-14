@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 380" width="880" height="380" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="380" rx="14" fill="#ffffff"/>
+  <text x="24" y="34" font-size="17" font-weight="bold" fill="#222">L1: consensus on the feeds</text>
+  <text x="470" y="34" font-size="17" font-weight="bold" fill="#222">L2: aggregation and enforcement</text>
+  <line x1="440" y1="50" x2="440" y2="330" stroke="#ccc" stroke-dasharray="5,5"/>
+
+  <g font-size="12" fill="#222">
+    <rect x="24" y="60" width="120" height="70" rx="6" fill="#fdf3d6" stroke="#c9a227"/>
+    <text x="84" y="84" text-anchor="middle" font-weight="bold">table, slot s</text>
+    <text x="84" y="104" text-anchor="middle" fill="#555">A, B, C, ...</text>
+    <rect x="160" y="60" width="120" height="70" rx="6" fill="#fdf3d6" stroke="#c9a227"/>
+    <text x="220" y="84" text-anchor="middle" font-weight="bold">slot s+1</text>
+    <text x="220" y="104" text-anchor="middle" fill="#555">A, B, C, ...</text>
+    <rect x="296" y="60" width="120" height="70" rx="6" fill="#fdf3d6" stroke="#c9a227"/>
+    <text x="356" y="84" text-anchor="middle" font-weight="bold">slot s+2</text>
+    <text x="356" y="104" text-anchor="middle" fill="#555">A, B, C, ...</text>
+
+    <rect x="24" y="170" width="392" height="90" rx="8" fill="#e3effb" stroke="#3a78b5"/>
+    <text x="40" y="194" font-weight="bold" font-size="13">Sequencers: the feeds</text>
+    <text x="40" y="216">permanent, paid for sequencing, capital on the ledger;</text>
+    <text x="40" y="234">every claim signed by its chain, attributable forever;</text>
+    <text x="40" y="252">start a feed under any key, no permission</text>
+    <path d="M220,170 L220,134" stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#c)"/>
+    <text x="228" y="156" fill="#555">declare</text>
+  </g>
+
+  <path d="M416,95 L466,95" stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#c)"/>
+  <text x="441" y="86" font-size="11" text-anchor="middle" fill="#555">read</text>
+
+  <g font-size="12" fill="#222">
+    <rect x="470" y="60" width="386" height="84" rx="8" fill="#ede7f6" stroke="#6a4fa3"/>
+    <text x="486" y="84" font-weight="bold" font-size="13">Aggregate</text>
+    <text x="486" y="106">capital-weighted median, average over slots,</text>
+    <text x="486" y="124">a chosen set of feeds, or any rule the rollup picks</text>
+
+    <rect x="470" y="168" width="386" height="62" rx="8" fill="#ede7f6" stroke="#6a4fa3"/>
+    <text x="486" y="192" font-weight="bold" font-size="13">Enforce</text>
+    <text x="486" y="212">liquidations, collateral, derivatives, settlement</text>
+    <path d="M663,144 L663,164" stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#c)"/>
+
+    <rect x="470" y="254" width="386" height="62" rx="8" fill="#ede7f6" stroke="#6a4fa3"/>
+    <text x="486" y="278" font-weight="bold" font-size="13">Reward and penalise</text>
+    <text x="486" y="298">pay accurate feeds, cut or drop the ones that deviate</text>
+  </g>
+  <path d="M470,285 C430,300 300,300 300,264" stroke="#6a4fa3" stroke-width="1.6" fill="none" stroke-dasharray="6,4" marker-end="url(#c)"/>
+  <text x="24" y="358" font-size="12" fill="#777">L1 agrees on which claims were made. Smart contracts and dapps on L2 decide what they mean and what they trigger.</text>
+</svg>

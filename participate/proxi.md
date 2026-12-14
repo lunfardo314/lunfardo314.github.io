@@ -328,12 +328,18 @@ which a sequencer does automatically. After the window your wallet can reclaim i
 
 Beyond these, `proxi node` has commands for chains (`mkchain`, `endchain`, `chain`,
 `allchains`), delegation (the `proxi node delegate` group), native tokens
-(`proxi node foundry`), sequencer control (`proxi node seq`, for example
-`seq set-params` to change a sequencer's fee, cut or minimum top-up, or to announce that
-it is being shut down with `--decommissioning true` and `--alt_target <chain ID>`; see
-[Shut down a sequencer](participate/run_sequencer.md?id=shut-down-a-sequencer)), peers and sync status,
-and more. Run `proxi node -h` to see the full list, and `proxi node <command> -h` for
-the details of each.
+(`proxi node foundry`), sequencer control (`proxi node seq`, below), peers and sync
+status, and more. Run `proxi node -h` to see the full list, and `proxi node <command> -h`
+for the details of each.
+
+For sequencer control, `proxi node seq info` shows a sequencer's details, its oracle
+entries included, and `proxi node seq set-params` changes its parameters: its fee, cut
+or minimum top-up; oracle data such as votes, with `--set-oracle-value` (see
+[Vote and signal with oracle data](participate/run_sequencer.md?id=vote-and-signal-with-oracle-data));
+or that it is being shut down, with `--decommissioning true` and `--alt_target <chain ID>`
+(see [Shut down a sequencer](participate/run_sequencer.md?id=shut-down-a-sequencer)).
+Without flags, `set-params` only shows the current parameters and asks for no key; with
+`-q <chain ID>` it shows those of another sequencer.
 
 ## Delegation
 

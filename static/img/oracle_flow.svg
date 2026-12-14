@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" width="880" height="430" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="430" rx="14" fill="#ffffff"/>
+  <text x="24" y="34" font-size="17" font-weight="bold" fill="#222">Slot s: sequencers declare</text>
+  <text x="330" y="34" font-size="17" font-weight="bold" fill="#222">Slot s+1: consensus on the claims</text>
+
+  <!-- sequencers -->
+  <g font-size="13" fill="#222">
+    <rect x="24" y="56" width="250" height="78" rx="8" fill="#e3effb" stroke="#3a78b5"/>
+    <text x="38" y="78" font-weight="bold">Sequencer A</text><text x="262" y="78" text-anchor="end" fill="#555">capital 4.1M</text>
+    <text x="38" y="102" font-family="Menlo, Consolas, monospace">BTC/USD = 97012</text>
+    <text x="38" y="122" font-family="Menlo, Consolas, monospace">vote1   = y</text>
+
+    <rect x="24" y="148" width="250" height="78" rx="8" fill="#e3effb" stroke="#3a78b5"/>
+    <text x="38" y="170" font-weight="bold">Sequencer B</text><text x="262" y="170" text-anchor="end" fill="#555">capital 2.3M</text>
+    <text x="38" y="194" font-family="Menlo, Consolas, monospace">BTC/USD = 97020</text>
+    <text x="38" y="214" font-family="Menlo, Consolas, monospace">vote1   = y</text>
+
+    <rect x="24" y="240" width="250" height="78" rx="8" fill="#e3effb" stroke="#3a78b5"/>
+    <text x="38" y="262" font-weight="bold">Sequencer C</text><text x="262" y="262" text-anchor="end" fill="#555">capital 0.6M</text>
+    <text x="38" y="286" font-family="Menlo, Consolas, monospace">BTC/USD = 96990</text>
+    <text x="38" y="306" font-family="Menlo, Consolas, monospace">vote1   = n</text>
+    <text x="24" y="344" font-size="12" fill="#555">each in a transaction it</text>
+    <text x="24" y="360" font-size="12" fill="#555">produces anyway</text>
+  </g>
+
+  <!-- arrows to branch -->
+  <path d="M274,95 L330,170" stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+  <path d="M274,187 L330,187" stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+  <path d="M274,279 L330,204" stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+
+  <!-- table -->
+  <g font-size="13" fill="#222">
+    <rect x="334" y="56" width="300" height="262" rx="8" fill="#fdf3d6" stroke="#c9a227"/>
+    <text x="350" y="80" font-weight="bold">Oracle data of the branch</text>
+    <text x="350" y="98" font-size="12" fill="#555">every node derives the same table</text>
+    <line x1="350" y1="116" x2="618" y2="116" stroke="#c9a227"/>
+    <text x="350" y="134" font-weight="bold">key</text>
+    <text x="470" y="134" font-weight="bold" text-anchor="middle">A</text>
+    <text x="530" y="134" font-weight="bold" text-anchor="middle">B</text>
+    <text x="592" y="134" font-weight="bold" text-anchor="middle">C</text>
+    <line x1="350" y1="144" x2="618" y2="144" stroke="#e3cf8a"/>
+    <g font-family="Menlo, Consolas, monospace" font-size="12">
+      <text x="350" y="166">BTC/USD</text>
+      <text x="470" y="166" text-anchor="middle">97012</text>
+      <text x="530" y="166" text-anchor="middle">97020</text>
+      <text x="592" y="166" text-anchor="middle">96990</text>
+      <text x="350" y="192">vote1</text>
+      <text x="470" y="192" text-anchor="middle">y</text>
+      <text x="530" y="192" text-anchor="middle">y</text>
+      <text x="592" y="192" text-anchor="middle">n</text>
+    </g>
+    <line x1="350" y1="206" x2="618" y2="206" stroke="#e3cf8a"/>
+    <text x="350" y="232" font-size="12" fill="#555">who claimed what, signed by</text>
+    <text x="350" y="250" font-size="12" fill="#555">the chain that claimed it;</text>
+    <text x="350" y="268" font-size="12" fill="#555">no weights, no average</text>
+    <text x="350" y="300" font-size="12" fill="#555">kept anywhere, checked by its hash</text>
+  </g>
+
+  <!-- hash arrow -->
+  <path d="M634,187 L690,187" stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+  <text x="662" y="178" font-size="11" text-anchor="middle" fill="#555">hash</text>
+
+  <!-- branch / stem / state -->
+  <g font-size="13" fill="#222">
+    <rect x="694" y="56" width="164" height="262" rx="8" fill="#e6f4ea" stroke="#3c8d5a"/>
+    <text x="776" y="80" font-weight="bold" text-anchor="middle">Ledger</text>
+    <rect x="708" y="134" width="136" height="104" rx="6" fill="#ffffff" stroke="#3c8d5a"/>
+    <text x="776" y="156" text-anchor="middle" font-weight="bold">branch</text>
+    <text x="776" y="180" text-anchor="middle" font-size="12">commitment:</text>
+    <text x="776" y="198" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace">blake2b-256</text>
+    <text x="776" y="216" text-anchor="middle" font-size="12">of the table</text>
+    <path d="M776,238 L776,268" stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+    <text x="776" y="290" text-anchor="middle" font-weight="bold">ledger state root</text>
+    <text x="776" y="308" text-anchor="middle" font-size="12" fill="#555">wrong hash: refused</text>
+  </g>
+
+  <text x="24" y="404" font-size="12" fill="#777">Values are illustrative. A slot is about ten seconds; a new table every slot.</text>
+</svg>

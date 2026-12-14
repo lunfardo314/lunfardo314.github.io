@@ -74,6 +74,7 @@ An ordered four-page spine, then reference pages behind it.
 
 ## Blog
 
+- [Oracle data in Proxima](https://lunfardo314.github.io/blog/oracle_data.md): sequencers declare key/value pairs every slot, each branch commits to the table of who claimed what; voting first, price feeds for DeFi on L2 as the vision; compared with Chainlink and Kaspa.
 - [On definition of Nakamoto consensus](https://lunfardo314.github.io/blog/nakamoto.md): what makes a consensus Nakamoto, beyond proof of work. Background for the consensus pages.
 - [On digital gold](https://lunfardo314.github.io/blog/digital_gold.md): revisiting the fundamentals of proof of work.
 
