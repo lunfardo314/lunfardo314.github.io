@@ -1,11 +1,5 @@
 # Put your tokens to work
 
-> **Pre-launch notice.** The network is in its centralized pre-launch phase. The founder can
-> stop or reset it at any time, without notice. Tokens mined or held on a pre-launch network
-> confer no rights, will not be carried over, and cease to exist when the network is reset.
-> Nothing is sold and nothing is promised; take part for the exercise. See
-> [Please read before taking part](README.md).
-
 Proxima's fair launch hands out the supply through a proof-of-work competition. That part
 is well understood, and honestly one of the simplest parts of the whole undertaking. This
 page is about what comes after: what to do with tokens once you have them, and why doing

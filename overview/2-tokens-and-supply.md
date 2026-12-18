@@ -84,8 +84,8 @@ Proxima's inflation is neither a policy nor a tax. It is:
 - **merit-based** — earned by contributing to the consensus, in proportion to the
   contribution actually made;
 - **predictable** — fixed by formula and computable in advance by anyone, with no
-  schedule that can be revised and no discretion to exercise, once the ledger rules are
-  final. On a pre-launch network the founder can still reset the ledger, rules included;
+  discretion to exercise. The formula changes only by a ledger upgrade that the majority
+  of the capital runs;
 - **trustless** — defined by ledger rules that no authority controls once the network is
   decentralized, enforced by every node independently.
 

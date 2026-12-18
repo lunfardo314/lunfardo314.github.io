@@ -1,8 +1,9 @@
 # The fair launch: design and plan
 
-*This document describes a design and a set of projections. It will be revised during and
-after the pre-launch. It is not an offer. Nothing here is sold and nothing here is
-promised.*
+*This document describes a design and a set of projections, written before take 1 started on
+18 October 2026. Take 1 continues as the Proxima mainnet: how it compared with this plan is in
+[Proxima take 1: two months on](blog/two_months.md). It is not an offer. Nothing here is sold and
+nothing here is promised.*
 
 Background: the [Proxima manifesto and documentation](https://lunfardo314.github.io/) and the
 [technical whitepaper](https://arxiv.org/pdf/2411.16456).
@@ -81,9 +82,8 @@ them is a band rather than a line.
 runs because the founder runs it, and it stops when the founder stops it. The ledger in this
 phase is an exercise on the technology. It rests on trust in one entity, therefore it carries
 no value, and it comes with no obligations, no guarantees and no commitments of any kind —
-including no commitment to continue it. During this phase, it may be discarded and restarted
-from a fresh genesis at any time, without prior notice, any number of times. In theory, this can
-last forever. However, repeating that indefinitely would be the failure of the project, not its plan.
+including no commitment to continue it. Before take 1, a network in this phase could be
+discarded and restarted from a fresh genesis; take 1 is no longer reset (section 9).
 
 **Phase 2 — decentralized.** The founder no longer holds enough of the supply to control the
 ledger. The system runs and is not reversible or stoppable by anybody, the founder included. In
@@ -483,48 +483,23 @@ consensus cannot afford.
 
 ---
 
-## 9. Pre-launch and reset
+## 9. Pre-launch and take 1
 
-Every network begins as a Phase 1 in the sense of section 2: it may be discarded and restarted
-from a fresh genesis at any time, without notice, as many times as it takes. **No network can
-be called the main one in advance.** Which network turns out to have been the launch is known
-only afterwards, when one reaches Phase 2. Until then every network is a pre-launch, whatever
-it is called while it runs.
+The intention was one pre-launch and then a reset that, probably, survives into the
+decentralized mainnet. That is what happened. Take 0, the pre-launch, was stopped on purpose on
+8 October 2026, its ledger erased, as announced; what it taught went
+into take 1 as breaking changes. Take 1 started on 18 October 2026.
 
-The intention here is one pre-launch and then a reset that, probably, survives into the
-decentralized mainnet. That is an intention: not a promise, not a guarantee, and not a count.
+Take 1 is not reset. Two months on, on 18 December 2026, it continues as the Proxima mainnet:
+the founder does not intend to reset it, and the bootstrap capital is already below 7/12 of the
+supply, so it can no longer advance the ledger alone. Its genesis still reads `Proxima take 1.
+Hinc itur ad astra`, since the ledger description is fixed at genesis.
 
-### Pre-launch
-
-The protocol and node code are the ones intended to be carried through the reset. Mining is
-open and permissionless. Goals:
-
-- tune the constants against real hashrate and real participation;
-- find bugs and attack vectors while nothing is at stake;
-- reach the people who will run nodes, sequencers and miners afterwards.
-
-Expected duration: a few months or less. It may be run again from a fresh genesis, and again,
-until the founder is satisfied with what it shows. Restarting is not a contingency and not a
-failure of the plan; it is what a pre-launch is for.
-
-**A pre-launch ledger will be destroyed** while the founder still controls it: discarded and
-genesis regenerated with fresh keys, at a moment chosen by the founder. **Tokens mined during a
-pre-launch confer no rights, will not be honoured, will not be carried over, and will cease to
-exist; nothing here gives them value.** Anyone mining on a pre-launch does so for the exercise.
-
-### After the reset
-
-Fresh genesis, fresh keys, the same protocol and mining covenant — or transparently modified
-according to what the pre-launch teaches. From that point the covenant is fixed: nobody, the
-founder included, can change the rules, the amounts, or the destination of a single mined
-token, and section 7 describes how it is expected to run.
-
-It starts as a Phase 1 like every network before it. Whether it becomes the mainnet is decided
-by whether it reaches Phase 2, and the founder neither promises nor guarantees that it does.
-
-Crossing into Phase 2 cannot be undone — that is what Phase 2 is. The intention stated in
-section 2, to let the process run, is held against that fact: what precedes the crossing is
-watching how the network actually behaves, and thinking twice.
+One thing said here before take 1 turned out wrong: that after the reset the covenant is fixed.
+The mining rules were simplified by library upgrade 6, which the majority of the capital ran;
+the emission schedule, the amounts and the pool stayed as published. Ledger rules change only by
+upgrades that the majority of the capital runs, and nobody, the founder included, can change them
+otherwise. The details are in [Proxima take 1: two months on](blog/two_months.md).
 
 ---
 
@@ -533,7 +508,7 @@ watching how the network actually behaves, and thinking twice.
 Stated because they are real, not because they are resolved:
 
 - **Phase 1 and the band.** Until the decentralization capital passes 5/12 the founder can stop
-  the network or withhold mining, and can discard the ledger and start over. Through the band
+  the network or withhold mining. Through the band
   that follows, up to 7/12, the founder can no longer advance the ledger alone but can still
   stall it by withdrawing. Everything else on this list bites in the same period.
 - **Where the band's edges are.** 7/12 and 5/12 come from one constant chosen by design and
@@ -543,7 +518,7 @@ Stated because they are real, not because they are resolved:
 - **The length of the runway.** The design turns on one number nobody has measured: how long it
   takes for enough capital to be mined *and put to work* that the network no longer needs the
   bootstrap capital. 60 days is a judgement. Too short and the ledger stalls instead of
-  decentralizing; too long and Phase 1 outlasts its purpose. The pre-launch exists in large
+  decentralizing; too long and Phase 1 outlasts its purpose. The pre-launch existed in large
   part to replace that judgement with a measurement.
 - **Participation mechanics.** The milestones assume mined tokens are put to work — run in a
   sequencer the miner controls, or delegated. Until library upgrade 6 the covenant pays a
@@ -561,7 +536,7 @@ Stated because they are real, not because they are resolved:
   not equal outcomes.**
 - **Reach.** Where a network is announced decides who mines first, and therefore what early
   concentration looks like. That is a practical problem rather than a protocol one, and it is
-  unresolved. The pre-launch of section 9 mitigates it.
+  unresolved.
 - **The rising reward** is a design choice, reasoned in section 6 and untested against a real
   launch.
 - **Information asymmetry between miners.** Whoever produces a transit knows it first — left
@@ -586,8 +561,8 @@ Stated because they are real, not because they are resolved:
 - Nothing in this document is an undertaking, guarantee, or commitment to anyone. Statements
   about the future describe how the software is designed to behave and the founder's present
   view, not obligations owed to any person.
-- The founder does not undertake to start, continue, maintain, or restart any network, and may
-  discontinue or reset one at any time without notice.
+- The founder does not undertake to continue, maintain or support the network, the code or
+  the infrastructure.
 - PROX has no counterparty, no redemption, no backing, no support obligation, and no promise of
   value, liquidity, listing, or a market. Nobody sells it, backs it, or owes anything on it. The
   founder provides no service, holds nothing for anyone, and has no roadmap obligation to

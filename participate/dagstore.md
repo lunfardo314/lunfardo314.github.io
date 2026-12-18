@@ -9,7 +9,7 @@ This page is for two kinds of operators:
 
 The dagstore is a separate program in its own repository, [`lunfardo314/dagstore`](https://github.com/lunfardo314/dagstore). Its full design is in [SPEC.md](https://github.com/lunfardo314/dagstore/blob/main/SPEC.md), the build and run commands in its [README](https://github.com/lunfardo314/dagstore/blob/main/README.md), and what is not done yet in [TODO.md](https://github.com/lunfardo314/dagstore/blob/main/TODO.md).
 
-> **Early development.** The first release is [v0.1.5](https://github.com/lunfardo314/dagstore/releases/tag/v0.1.5), of December 2026. Two dagstores run against the live network, one of them outside the project, holding the history from genesis. The database format may still change; a new format comes either with a migration command or with a sync from an empty database. The network itself is in its pre-launch phase and may be reset, history included.
+> **Early development.** The first release is [v0.1.5](https://github.com/lunfardo314/dagstore/releases/tag/v0.1.5), of December 2026. Two dagstores run against the live network, one of them outside the project, holding the history from genesis. The database format may still change; a new format comes either with a migration command or with a sync from an empty database.
 
 ## Why a dagstore
 

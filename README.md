@@ -1,19 +1,18 @@
 The site is dedicated to the [Proxima project](https://github.com/lunfardo314/proxima).
 
-> ### Network status: **running**
+> ### Network status: **mainnet, running**
 >
-> The network is running. Until decentralized, it is in its centralized phase: it
-> can be stopped and reset at any time, without notice, and tokens on it are
-> temporary. When a reset is likely: [Reset rules](blog/reset_rules.md).
+> Take 1, launched on 18 October 2026, continues as the Proxima mainnet. It is still in
+> its centralized phase, which mining ends: the bootstrap capital is already below what it
+> takes to advance the ledger alone. Where it stands and what comes next:
+> [Proxima take 1: two months on](blog/two_months.md).
 >
 > - Ledger description: `Proxima take 1. Hinc itur ad astra`
-> - Genesis time (slot 0): `2026-10-18 06:32:19 UTC` (Unix `1792305139`)
-> - Ledger definitions hash: `ec557ffc6c9a64c9c3fcd3161a7d1cab8d2276e5a45a7d52070e2bc46f203428`
-> - Genesis controller public key: `387ff8f9358e8a4307231bba35aecbb477c2bcc42e6b09700acfa5aca290fd5a`
 > - Genesis file (slot 0 snapshot, 150 KB):
 >   [s0-0-030000000000000000000000000000000000000000000000000000.snapshot](https://lunfardo314.github.io/static/genesis/s0-0-030000000000000000000000000000000000000000000000000000.snapshot),
 >   SHA-256 `0b22efd5018e6e77fd17e172d21c8b592f16cb21888da623b46262ff07be3a0e`
-> - [Network monitor](http://79.137.70.25:8001/monitor)
+> - [Network monitor](http://79.137.70.25:8001/monitor): the live state of the ledger, mining and decentralization
+> - [Dagstore](http://37.59.22.25/): the full history of the ledger, from genesis
 >
 > How to join: [Join the Proxima effort](participate/participate.md).
 
@@ -29,8 +28,7 @@ Currently available sub-sites:
 > ### [Join the Proxima effort](participate/participate.md)
 >
 > Explanations, instructions and tutorials: how to acquire and use Proxima tokens, how to run
-> nodes and sequencers, and many other things to do during the launch and decentralization
-> phase.
+> nodes and sequencers, and many other things to do while the network decentralizes.
 
 > ### Please read before taking part
 >
@@ -42,10 +40,10 @@ Currently available sub-sites:
 >   fundraising, and no way to pay the founder for a token.
 > - PROX has no counterparty, no backing, and no promise of value, liquidity or a market.
 >   Anyone who mines or holds it does so at their own risk and on their own judgement.
-> - The network is in its **centralized pre-launch phase**. The founder can stop or reset it
->   at any time, without notice. Tokens on a pre-launch network confer no rights, will not be
->   carried over, and cease to exist when the network is reset.
-> - The founder undertakes nothing: no obligation to start, continue, maintain or restart any
+> - The network is still in its **centralized phase**: the founder's bootstrap capital is a
+>   large share of the supply, and what it means is stated in
+>   [Proxima take 1: two months on](blog/two_months.md).
+> - The founder undertakes nothing: no obligation to continue, maintain or support the
 >   network. Where this site and the code disagree, the code is authoritative.
 
 --- 

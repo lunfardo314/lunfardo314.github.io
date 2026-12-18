@@ -58,7 +58,7 @@ A consensus weighted by token holdings cannot start from zero holdings, the way 
 
 The other 94% is held by nobody at genesis. It is minted one transaction at a time by whoever produces a valid proof of work on an open mine chain, with at least 99% of each reward paid to the key that signed it. There is no sale, no presale, no airdrop, no whitelist. See [Mining](participate/mine.md) for the rules and [Tokens and supply](overview/2-tokens-and-supply.md) for the numbers.
 
-This makes the inception of Proxima honest about what it is: centralized. While the founder holds enough of the supply to commit ledger states alone, the ledger runs because the founder runs it and can be stopped or reset by the founder. What ends that phase is mining: as mined tokens are put to work, the founder's share stops being enough to commit ledger states alone, and eventually the ledger runs without the founder at all. Nobody has to grant anything for this to happen, and the founder cannot redirect a mined token or take it back.
+This makes the inception of Proxima honest about what it is: centralized. While the founder holds enough of the supply to commit ledger states alone, the ledger runs because the founder runs it and can be stopped by the founder. What ends that phase is mining: as mined tokens are put to work, the founder's share stops being enough to commit ledger states alone, and eventually the ledger runs without the founder at all. Nobody has to grant anything for this to happen, and the founder cannot redirect a mined token or take it back.
 
 After that, anybody with a CPU can mine, and anybody holding tokens can run a sequencer (think miner) or delegate to one. The rules are the same for everybody; the outcomes are not, exactly as in PoW mining.
 

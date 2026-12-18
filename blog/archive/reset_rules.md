@@ -1,9 +1,7 @@
 # Reset rules for the centralized phase of a take
 _What the founder will look at, and what the community can do about it_
 
-> **Open for discussion.** Nothing here is final. The rules, the numbers and the
-> wording are up for debate, and the founder wants to hear objections before any of it is
-> settled. Comment on Discord.
+> **Archived.** Kept as history. On 18 December 2026 take 1 became the Proxima mainnet and the reset option ended; how the network compared with these rules is in [Proxima take 1: two months on](blog/two_months.md).
 
 A network started from a fresh genesis is a _take_. Each take launches in two phases. In
 the centralized phase the founder holds enough of the supply to run the ledger alone, and

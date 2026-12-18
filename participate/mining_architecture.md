@@ -1,11 +1,5 @@
 # How mining works
 
-> **Pre-launch notice.** The network is in its centralized pre-launch phase. The founder can
-> stop or reset it at any time, without notice. Tokens mined or held on a pre-launch network
-> confer no rights, will not be carried over, and cease to exist when the network is reset.
-> Nothing is sold and nothing is promised; take part for the exercise. See
-> [Please read before taking part](README.md).
-
 This page explains how mining works from **library upgrade 6** on, and why it is built the
 way it is. It is about the design, not about running the software: for that, see
 [Mining](participate/mine.md), [Pluggable nonce seekers](participate/nonce_seeker.md) and

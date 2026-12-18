@@ -1,11 +1,5 @@
 # Pluggable nonce seekers
 
-> **Pre-launch notice.** The network is in its centralized pre-launch phase. The founder can
-> stop or reset it at any time, without notice. Tokens mined or held on a pre-launch network
-> confer no rights, will not be carried over, and cease to exist when the network is reset.
-> Nothing is sold and nothing is promised; take part for the exercise. See
-> [Please read before taking part](README.md).
-
 [Mining](participate/mine.md) is a race to find a **nonce**: a number such that the
 transaction it goes into has a hash with enough trailing zero bits. The search is the
 only part where speed matters, and the only part worth running on other hardware.
