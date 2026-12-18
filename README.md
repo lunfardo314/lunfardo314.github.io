@@ -38,9 +38,6 @@ Currently available sub-sites:
 >   fundraising, and no way to pay the founder for a token.
 > - PROX has no counterparty, no backing, and no promise of value, liquidity or a market.
 >   Anyone who mines or holds it does so at their own risk and on their own judgement.
-> - The network is still in its **centralized phase**: the founder's bootstrap capital is a
->   large share of the supply, and what it means is stated in
->   [Proxima take 1: two months on](blog/two_months.md).
 > - The founder undertakes nothing: no obligation to continue, maintain or support the
 >   network. Where this site and the code disagree, the code is authoritative.
 
