@@ -5,7 +5,7 @@ The site is dedicated to the [Proxima project](https://github.com/lunfardo314/pr
 > Take 1, launched on 18 October 2026, continues as the Proxima mainnet. Where it stands and
 > what comes next: [Proxima take 1: two months on](blog/two_months.md).
 >
-> - Ledger description: `Proxima take 1. Hinc itur ad astra`
+> - Ledger description (immutable): `Proxima take 1. Hinc itur ad astra`
 > - [Network monitor](http://79.137.70.25:8001/monitor): the live state of the ledger, mining and decentralization
 > - [Dagstore](http://37.59.22.25/): the full history of the ledger, from genesis on;
 >   [genesis snapshot](https://lunfardo314.github.io/static/genesis/s0-0-030000000000000000000000000000000000000000000000000000.snapshot)
