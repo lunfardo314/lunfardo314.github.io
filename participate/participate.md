@@ -32,6 +32,8 @@ Frontend and wallet developers who want a private node to build against can spin
 * [Node configuration reference](participate/node_config.md) — every `proxima.yaml` tag.
 * [The dagstore](participate/dagstore.md) — long-term storage of the transaction history: running a dagstore, feeding one from your node, and deleting your node's old history behind it.
 
+The public dagstore, holding the full history of the ledger from genesis, is at [http://37.59.22.25/](http://37.59.22.25/), beside the [network monitor](http://79.137.70.25:8001/monitor).
+
 ## Contribute
 
 Proxima is open source. The node, the `proxi` wallet, the EasyFL language and the supporting libraries are developed in the open:
