@@ -17,6 +17,7 @@ The site is dedicated to the [Proxima project](https://github.com/lunfardo314/pr
 Currently available sub-sites:
 
 - [Proxima manifesto](manifesto.md)
+- [The fair launch](overview/fair_launch.md)
 - [Overview of Proxima concepts](overview/1-what-proxima-is.md)
 - [Transaction model](txdocs/intro.md)
 - [UTXO programmability](ledgerdocs/library.md)
