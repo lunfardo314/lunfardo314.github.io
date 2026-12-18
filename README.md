@@ -1,11 +1,9 @@
 The site is dedicated to the [Proxima project](https://github.com/lunfardo314/proxima).
 
-> ### Network status: **mainnet, running**
+> ### Network status: **mainnet**
 >
-> Take 1, launched on 18 October 2026, continues as the Proxima mainnet. It is still in
-> its centralized phase, which mining ends: the bootstrap capital is already below what it
-> takes to advance the ledger alone. Where it stands and what comes next:
-> [Proxima take 1: two months on](blog/two_months.md).
+> Take 1, launched on 18 October 2026, continues as the Proxima mainnet. Where it stands and
+> what comes next: [Proxima take 1: two months on](blog/two_months.md).
 >
 > - Ledger description: `Proxima take 1. Hinc itur ad astra`
 > - Genesis file (slot 0 snapshot, 150 KB):
