@@ -9,7 +9,7 @@ The site is dedicated to the [Proxima project](https://github.com/lunfardo314/pr
 > - [Network monitor](http://79.137.70.25:8001/monitor): the live state of the ledger, mining and decentralization
 > - [Dagstore](http://37.59.22.25/): the full history of the ledger, from genesis on;
 >   [genesis snapshot](https://lunfardo314.github.io/static/genesis/s0-0-030000000000000000000000000000000000000000000000000000.snapshot)
->   (slot 0, 150 KB), SHA-256 `0b22efd5018e6e77fd17e172d21c8b592f16cb21888da623b46262ff07be3a0e`
+>   (slot 0, 150 KB)
 >
 > How to join: [Join the Proxima effort](participate/participate.md).
 
