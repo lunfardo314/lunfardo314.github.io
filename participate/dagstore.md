@@ -9,7 +9,7 @@ This page is for two kinds of operators:
 
 The dagstore is a separate program in its own repository, [`lunfardo314/dagstore`](https://github.com/lunfardo314/dagstore). Its full design is in [SPEC.md](https://github.com/lunfardo314/dagstore/blob/main/SPEC.md), the build and run commands in its [README](https://github.com/lunfardo314/dagstore/blob/main/README.md), and what is not done yet in [TODO.md](https://github.com/lunfardo314/dagstore/blob/main/TODO.md).
 
-> **Early development.** The first release is [v0.1.5](https://github.com/lunfardo314/dagstore/releases/tag/v0.1.5), of December 2026. Two dagstores run against the live network, one of them outside the project, holding the history from genesis. The database format may still change; a new format comes either with a migration command or with a sync from an empty database.
+> **Early development.** The current release is [v0.1.7](https://github.com/lunfardo314/dagstore/releases/tag/v0.1.7), of December 2026. Two dagstores run against the live network, one of them outside the project, holding the history from genesis. The database format may still change; a new format comes either with a migration command or with a sync from an empty database.
 
 ## Why a dagstore
 
@@ -88,7 +88,7 @@ When the network activates a new library, the dagstore fetches and proves it, an
 
 ### Storage
 
-The database is a single SQLite file. Each transaction's bytes are compressed. On the live network it takes about 1 KB per stored transaction, everything included: in December 2026 the history from genesis was about 122 million transactions in 125 GB, growing by about 1 GB a day at the network's load then.
+The database is a single SQLite file. Each transaction's bytes are compressed. On the live network it takes about 1 KB per stored transaction, everything included: in December 2026 the history from genesis was about 134 million transactions in 137 GB, growing by about 1 GB a day at the network's load then.
 
 ## Running a dagstore
 
@@ -114,7 +114,7 @@ To build from source instead:
 ```
 git clone https://github.com/lunfardo314/dagstore
 cd dagstore
-git checkout v0.1.5          # the release tag, or main for the newest code
+git checkout v0.1.7          # the release tag, or main for the newest code
 go build -o bin/ ./cmd/...
 ./bin/dagstore -version
 ```
@@ -271,7 +271,7 @@ Lists are paged and slot ranges limited to 1,000 slots; every endpoint and its l
 ### Maintenance
 
 * **Stopping.** Stop the dagstore with SIGTERM (what `systemctl stop` sends) and let it finish. While it is stopped, the nodes that purge behind it stop deleting; nothing else is affected.
-* **Upgrading.** Download the new release, or pull the repository and build, and restart. When the network announces a ledger upgrade that changes the transaction format, upgrade the dagstore before the upgrade's slot, or it stops sealing there until you do.
+* **Upgrading.** Download the new release, or pull the repository and build, and restart. When the network announces a ledger upgrade that changes the transaction format, upgrade the dagstore before the upgrade's slot, or it stops sealing there until you do. Feeders on node release v1.9.4 or later need a dagstore of v0.1.6 or later: an older one keeps running, but its connections to them are interrupted again and again.
 * **A new database format.** A new version may change the database format. It then either brings a migration command (`dagstore-migrate -db <file>`, run with the dagstore stopped; it can be run again if interrupted) or refuses the old database, in which case the history is synced again from an empty database. The repository's README says which.
 * **After a long stop**, on a large database, the first queries are slow until the operating system has read the database into memory again. Reading the file once speeds that up: `cat dagstore.db > /dev/null`.
 * **A long-held read.** SQLite keeps new writes in a separate log file (`dagstore.db-wal`) while any reader is still looking at an older version of the data. The dagstore keeps its own reads short and folds the log back every minute. The warning "WAL not truncated: a reader holds an old snapshot" repeated for a long time means something else holds a read open, such as an `sqlite3` shell left open on the database: close it.
